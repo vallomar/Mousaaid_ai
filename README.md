@@ -1,73 +1,95 @@
-# Welcome to your Lovable project
+# Moussaaid Public / المساعد العمومي
 
-## Project info
+> **Nuit de l'Info Challenge** - IA low-cost pour l'inclusion numérique et les services publics
 
-**URL**: https://lovable.dev/projects/95704e13-64f8-42a1-81c1-ec4a242b23e4
+## 🎯 Concept
 
-## How can I edit this code?
+Moussaaid Public est un assistant léger qui aide les utilisateurs à accéder aux services publics numériques, même avec une connexion internet faible ou inexistante.
 
-There are several ways of editing your application.
+### Caractéristiques principales
 
-**Use Lovable**
+- **🌐 Bilingue FR/AR** : Interface complète en français et arabe avec support RTL
+- **📴 Fonctionne hors-ligne** : L'application et la base de connaissances sont stockées localement
+- **⚡ IA légère** : Recherche intelligente par règles + mots-clés, sans modèle lourd
+- **📱 PWA** : Installable sur mobile, fonctionne comme une application native
+- **♿ Accessible** : Grands boutons, contraste élevé, navigation au clavier
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/95704e13-64f8-42a1-81c1-ec4a242b23e4) and start prompting.
+## 🚀 Démarrage
 
-Changes made via Lovable will be committed automatically to this repo.
+### Développement
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Production
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+npm run build
+npm run preview
+```
 
-**Use GitHub Codespaces**
+## 🧠 Approche IA Low-Cost
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Notre "IA" est en réalité un système de recherche intelligent basé sur :
 
-## What technologies are used for this project?
+1. **Règles métier** : Correspondance profil utilisateur ↔ services ciblés
+2. **Recherche par mots-clés** : Matching FR/AR sur une base locale
+3. **Scoring pondéré** : Priorisation selon pertinence, localisation, connectivité
+4. **Bonus hors-ligne** : Les services disponibles sans internet sont favorisés quand l'utilisateur est déconnecté
 
-This project is built with:
+### Pourquoi cette approche ?
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- ✅ Fonctionne 100% côté client
+- ✅ Pas de serveur ni API externe requis
+- ✅ Instantané (< 10ms)
+- ✅ Respecte la vie privée (aucune donnée envoyée)
 
-## How can I deploy this project?
+## 🌍 Gestion Bilingue
 
-Simply open [Lovable](https://lovable.dev/projects/95704e13-64f8-42a1-81c1-ec4a242b23e4) and click on Share -> Publish.
+- **Français (FR)** : Direction LTR, police Inter
+- **Arabe (AR)** : Direction RTL, police IBM Plex Sans Arabic
+- **Toggle** : Changement de langue en un clic
+- **Affichage** : Labels souvent affichés dans les deux langues
 
-## Can I connect a custom domain to my Lovable project?
+## 📴 Mode Hors-ligne
 
-Yes, you can!
+Le Service Worker (via vite-plugin-pwa) met en cache :
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+- L'application (HTML, CSS, JS)
+- La base de connaissances (JSON)
+- Les polices Google Fonts
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Résultat : l'assistant fonctionne entièrement sans connexion.
+
+## 📁 Structure du projet
+
+```
+src/
+├── components/          # Composants React réutilisables
+│   ├── Header.tsx
+│   ├── Footer.tsx
+│   ├── ServiceCard.tsx
+│   └── ...
+├── context/             # Contextes React (langue, connectivité)
+├── data/
+│   └── services_publics.json  # Base de connaissances
+├── lib/
+│   ├── matcher.ts       # Logique de matching IA
+│   └── i18n.ts          # Traductions FR/AR
+└── pages/
+    ├── Index.tsx        # Page d'accueil
+    └── Assistant.tsx    # Interface assistant
+```
+
+## 🔧 Technologies
+
+- **Frontend** : React 18 + TypeScript + Vite
+- **Styling** : TailwindCSS
+- **PWA** : vite-plugin-pwa (Workbox)
+- **Routing** : React Router DOM
+
+## 📝 Licence
+
+Projet développé dans le cadre de la Nuit de l'Info.

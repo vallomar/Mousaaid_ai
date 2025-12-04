@@ -1,0 +1,162 @@
+// Moussaaid Public - Lightweight IA Matcher
+// Rule-based + keyword search for public services
+
+export interface PublicService {
+  id: string;
+  name_fr: string;
+  name_ar: string;
+  description_fr: string;
+  description_ar: string;
+  keywords_fr: string[];
+  keywords_ar: string[];
+  categories: string[];
+  target_profiles: string[];
+  country: string;
+  bandwidth_level: 'low' | 'medium' | 'high';
+  requires_online: boolean;
+  type: 'document' | 'demarche_en_ligne' | 'information' | 'association';
+  link: string;
+}
+
+export interface SearchCriteria {
+  profile: string;
+  needType: string;
+  query: string;
+  country: string;
+  isOnline: boolean;
+}
+
+export interface ScoredService extends PublicService {
+  score: number;
+}
+
+// Normalize text for matching (lowercase, remove accents)
+function normalizeText(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\w\s\u0600-\u06FF]/g, ' ')
+    .trim();
+}
+
+// Tokenize text into words
+function tokenize(text: string): string[] {
+  return normalizeText(text).split(/\s+/).filter(w => w.length > 2);
+}
+
+// Calculate keyword match score
+function calculateKeywordScore(
+  query: string,
+  keywordsFr: string[],
+  keywordsAr: string[]
+): number {
+  if (!query.trim()) return 0;
+  
+  const queryTokens = tokenize(query);
+  const allKeywords = [
+    ...keywordsFr.map(k => normalizeText(k)),
+    ...keywordsAr.map(k => normalizeText(k))
+  ];
+  
+  let matches = 0;
+  for (const token of queryTokens) {
+    for (const keyword of allKeywords) {
+      if (keyword.includes(token) || token.includes(keyword)) {
+        matches++;
+        break;
+      }
+    }
+  }
+  
+  return queryTokens.length > 0 ? (matches / queryTokens.length) * 30 : 0;
+}
+
+// Main matching function
+export function matchServices(
+  services: PublicService[],
+  criteria: SearchCriteria,
+  maxResults: number = 5
+): ScoredService[] {
+  const scored: ScoredService[] = services.map(service => {
+    let score = 0;
+    
+    // Profile match (high importance)
+    if (criteria.profile && service.target_profiles.includes(criteria.profile)) {
+      score += 25;
+    }
+    
+    // Category/need type match (high importance)
+    if (criteria.needType && service.categories.includes(criteria.needType)) {
+      score += 25;
+    }
+    
+    // Keyword match from free text query
+    score += calculateKeywordScore(
+      criteria.query,
+      service.keywords_fr,
+      service.keywords_ar
+    );
+    
+    // Also search in name and description
+    const queryLower = normalizeText(criteria.query);
+    if (queryLower) {
+      const nameFr = normalizeText(service.name_fr);
+      const nameAr = normalizeText(service.name_ar);
+      const descFr = normalizeText(service.description_fr);
+      const descAr = normalizeText(service.description_ar);
+      
+      if (nameFr.includes(queryLower) || nameAr.includes(queryLower)) {
+        score += 15;
+      }
+      if (descFr.includes(queryLower) || descAr.includes(queryLower)) {
+        score += 10;
+      }
+    }
+    
+    // Country match
+    if (criteria.country) {
+      if (service.country === criteria.country) {
+        score += 10;
+      } else if (service.country === 'ALL') {
+        score += 5;
+      }
+    }
+    
+    // Offline bonus when user is offline
+    if (!criteria.isOnline) {
+      if (!service.requires_online) {
+        score += 20; // Strong bonus for offline-available services
+      } else {
+        score -= 15; // Penalty for online-required services when offline
+      }
+    }
+    
+    // Low bandwidth bonus
+    if (service.bandwidth_level === 'low') {
+      score += 5;
+    }
+    
+    return { ...service, score };
+  });
+  
+  // Sort by score descending
+  scored.sort((a, b) => b.score - a.score);
+  
+  // Filter out negative scores and return top results
+  return scored.filter(s => s.score > 0).slice(0, maxResults);
+}
+
+// Get unique categories from services
+export function getCategories(services: PublicService[]): string[] {
+  const categories = new Set<string>();
+  services.forEach(s => s.categories.forEach(c => categories.add(c)));
+  return Array.from(categories).sort();
+}
+
+// Get unique profiles from services
+export function getProfiles(services: PublicService[]): string[] {
+  const profiles = new Set<string>();
+  services.forEach(s => s.target_profiles.forEach(p => profiles.add(p)));
+  return Array.from(profiles).sort();
+}
