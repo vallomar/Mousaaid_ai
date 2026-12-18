@@ -65,6 +65,23 @@ test('normalizeText folds Arabic letter variants', () => {
   assert.equal(normalizeText('Identité'), 'identite');
 });
 
+test('a keyword hidden inside another word does not count as a match', () => {
+  // "cin" (CIN) sits inside "médecine"; the ID card must not come first.
+  const health = ids(matchServices(services, { ...base, query: 'médecine' }, 2));
+  assert.deepEqual(health.sort(), ['srv-013', 'srv-020']);
+  // "bourse" sits inside "remboursement" (health insurance keyword).
+  const r = matchServices(services, { ...base, query: 'bourse' });
+  assert.equal(r[0].id, 'srv-005');
+  assert.ok(r[0].score - (r[1]?.score ?? 0) >= 30);
+});
+
+test('plurals and the Arabic article still match', () => {
+  assert.equal(matchServices(services, { ...base, query: 'cartes' })[0].id, 'srv-002');
+  assert.equal(matchServices(services, { ...base, query: 'médecins' })[0].id, 'srv-020');
+  assert.equal(matchServices(services, { ...base, query: 'الهوية' })[0].id, 'srv-002');
+  assert.equal(matchServices(services, { ...base, query: 'بالبطاقة' })[0].id, 'srv-002');
+});
+
 test('results are sorted by score and capped at maxResults', () => {
   const r = matchServices(services, { ...base, query: 'carte', profile: 'citoyen' }, 3);
   assert.ok(r.length <= 3);

@@ -47,9 +47,23 @@ export function normalizeText(text: string): string {
     .trim();
 }
 
+// Arabic definite article, alone or after و ب ف ك: "الهوية" -> "هويه"
+const ARABIC_ARTICLE = /^[وبفك]?ال(?=.{3,})/;
+
 // Tokenize text into words
 function tokenize(text: string): string[] {
-  return normalizeText(text).split(/\s+/).filter(w => w.length > 2);
+  return normalizeText(text)
+    .split(/\s+/)
+    .map(w => w.replace(ARABIC_ARTICLE, ''))
+    .filter(w => w.length > 2);
+}
+
+// Two words match when one starts with the other, so plurals and
+// derived forms still match ("cartes" -> "carte", "médecins" -> "médecin")
+// but a word hidden inside another does not ("cin" in "médecine",
+// "bourse" in "remboursement").
+function wordsMatch(a: string, b: string): boolean {
+  return a.startsWith(b) || b.startsWith(a);
 }
 
 // Calculate keyword match score
@@ -61,18 +75,12 @@ function calculateKeywordScore(
   if (!query.trim()) return 0;
   
   const queryTokens = tokenize(query);
-  const allKeywords = [
-    ...keywordsFr.map(k => normalizeText(k)),
-    ...keywordsAr.map(k => normalizeText(k))
-  ];
+  const keywordWords = [...keywordsFr, ...keywordsAr].flatMap(k => tokenize(k));
   
   let matches = 0;
   for (const token of queryTokens) {
-    for (const keyword of allKeywords) {
-      if (keyword.includes(token) || token.includes(keyword)) {
-        matches++;
-        break;
-      }
+    if (keywordWords.some(word => wordsMatch(token, word))) {
+      matches++;
     }
   }
   
