@@ -30,12 +30,19 @@ export interface ScoredService extends PublicService {
   score: number;
 }
 
-// Normalize text for matching (lowercase, remove accents)
-function normalizeText(text: string): string {
+// Normalize text for matching (lowercase, remove accents).
+// Arabic is folded the way people actually type it: short vowels, shadda,
+// tatweel and hamza marks are dropped, and common letter variants are unified
+// (أ إ آ ٱ -> ا, ة -> ه, ى -> ي), so "هويه" finds "هوية" and "اجر" finds "أجر".
+export function normalizeText(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/\u0649/g, '\u064A')
     .replace(/[^\w\s\u0600-\u06FF]/g, ' ')
     .trim();
 }

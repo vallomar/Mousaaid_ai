@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   matchServices,
+  normalizeText,
   getCategories,
   getProfiles,
   type PublicService,
@@ -46,6 +47,22 @@ test('accents in the query do not matter', () => {
 test('Arabic keyword finds the ID card service first', () => {
   const r = matchServices(services, { ...base, query: 'بطاقة هوية' });
   assert.equal(r[0].id, 'srv-002');
+});
+
+test('Arabic is matched however the user spells it', () => {
+  // ta marbuta typed as ha, short vowels, tatweel
+  for (const q of ['هويه', 'بِطَاقَة', 'بطــاقة']) {
+    assert.equal(matchServices(services, { ...base, query: q })[0]?.id, 'srv-002', q);
+  }
+  // hamza left out: "اجر" must still find "أجر" (labour rights)
+  assert.ok(ids(matchServices(services, { ...base, query: 'اجر' })).includes('srv-008'));
+});
+
+test('normalizeText folds Arabic letter variants', () => {
+  assert.equal(normalizeText('أَجْر'), normalizeText('اجر'));
+  assert.equal(normalizeText('هوية'), normalizeText('هويه'));
+  assert.equal(normalizeText('مستشفى'), normalizeText('مستشفي'));
+  assert.equal(normalizeText('Identité'), 'identite');
 });
 
 test('results are sorted by score and capped at maxResults', () => {
