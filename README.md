@@ -23,6 +23,14 @@ npm install
 npm run dev
 ```
 
+### Tests
+
+```bash
+npm test
+```
+
+Les tests du moteur de recherche (`src/lib/matcher.ts`) utilisent le lanceur de tests intégré de Node (22.18 ou plus récent) : aucune dépendance supplémentaire.
+
 ### Production
 
 ```bash

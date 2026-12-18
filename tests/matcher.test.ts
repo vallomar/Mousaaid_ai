@@ -1,0 +1,68 @@
+// Unit tests for the rule-based matcher. Run with: npm test
+// (Node 22.18+ runs TypeScript files directly, so no extra packages are needed.)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  matchServices,
+  getCategories,
+  getProfiles,
+  type PublicService,
+  type SearchCriteria,
+} from '../src/lib/matcher.ts';
+
+const services: PublicService[] = JSON.parse(
+  readFileSync(new URL('../src/data/services_publics.json', import.meta.url), 'utf8'),
+);
+
+const base: SearchCriteria = { profile: '', needType: '', query: '', country: '', isOnline: true };
+const ids = (r: { id: string }[]) => r.map((s) => s.id);
+
+test('dataset: every service has the fields the matcher relies on', () => {
+  const seen = new Set<string>();
+  for (const s of services) {
+    assert.ok(!seen.has(s.id), `duplicate id ${s.id}`);
+    seen.add(s.id);
+    for (const k of ['keywords_fr', 'keywords_ar', 'categories', 'target_profiles'] as const) {
+      assert.ok(Array.isArray(s[k]) && s[k].length > 0, `${s.id}.${k} must be a non-empty list`);
+    }
+    assert.ok(['low', 'medium', 'high'].includes(s.bandwidth_level), `${s.id}.bandwidth_level`);
+    assert.equal(typeof s.requires_online, 'boolean', `${s.id}.requires_online`);
+  }
+});
+
+test('French keyword finds the birth certificate service first', () => {
+  const r = matchServices(services, { ...base, query: 'acte de naissance' });
+  assert.equal(r[0].id, 'srv-001');
+});
+
+test('accents in the query do not matter', () => {
+  const plain = ids(matchServices(services, { ...base, query: 'identite' }));
+  const accented = ids(matchServices(services, { ...base, query: 'identité' }));
+  assert.deepEqual(plain, accented);
+  assert.equal(plain[0], 'srv-002');
+});
+
+test('Arabic keyword finds the ID card service first', () => {
+  const r = matchServices(services, { ...base, query: 'بطاقة هوية' });
+  assert.equal(r[0].id, 'srv-002');
+});
+
+test('results are sorted by score and capped at maxResults', () => {
+  const r = matchServices(services, { ...base, query: 'carte', profile: 'citoyen' }, 3);
+  assert.ok(r.length <= 3);
+  for (let i = 1; i < r.length; i++) assert.ok(r[i - 1].score >= r[i].score);
+});
+
+test('offline users see services that work offline before online-only ones', () => {
+  const r = matchServices(services, { ...base, isOnline: false }, services.length);
+  assert.ok(r.length > 0);
+  assert.equal(r[0].requires_online, false);
+});
+
+test('getCategories and getProfiles return sorted unique values', () => {
+  for (const list of [getCategories(services), getProfiles(services)]) {
+    assert.deepEqual(list, [...new Set(list)].sort());
+    assert.ok(list.length > 0);
+  }
+});
