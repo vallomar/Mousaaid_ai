@@ -66,6 +66,18 @@ function wordsMatch(a: string, b: string): boolean {
   return a.startsWith(b) || b.startsWith(a);
 }
 
+// The (normalized) phrase appears in the text starting at a word boundary,
+// so "carte d identite" is found in a name, but "bourse" is not found
+// inside "remboursement".
+function containsPhrase(text: string, phrase: string): boolean {
+  let i = text.indexOf(phrase);
+  while (i !== -1) {
+    if (i === 0 || /\s/.test(text[i - 1])) return true;
+    i = text.indexOf(phrase, i + 1);
+  }
+  return false;
+}
+
 // Calculate keyword match score
 function calculateKeywordScore(
   query: string,
@@ -121,10 +133,10 @@ export function matchServices(
       const descFr = normalizeText(service.description_fr);
       const descAr = normalizeText(service.description_ar);
       
-      if (nameFr.includes(queryLower) || nameAr.includes(queryLower)) {
+      if (containsPhrase(nameFr, queryLower) || containsPhrase(nameAr, queryLower)) {
         score += 15;
       }
-      if (descFr.includes(queryLower) || descAr.includes(queryLower)) {
+      if (containsPhrase(descFr, queryLower) || containsPhrase(descAr, queryLower)) {
         score += 10;
       }
     }

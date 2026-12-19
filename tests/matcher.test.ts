@@ -100,3 +100,14 @@ test('getCategories and getProfiles return sorted unique values', () => {
     assert.ok(list.length > 0);
   }
 });
+
+test('name and description only match at the start of a word', () => {
+  // srv-013's description says "remboursement"; a search for "bourse" must
+  // give it nothing at all, not the +10 a substring match used to give.
+  const health = matchServices(services, { ...base, query: 'bourse' }, 20).find((s) => s.id === 'srv-013');
+  assert.equal(health, undefined);
+  // A phrase from the start of a name still earns the name bonus.
+  const card = matchServices(services, { ...base, query: "carte d'identité" })[0];
+  assert.equal(card.id, 'srv-002');
+  assert.ok(card.score >= 45, `score ${card.score}`);
+});
