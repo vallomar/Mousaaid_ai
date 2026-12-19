@@ -111,3 +111,9 @@ test('name and description only match at the start of a word', () => {
   assert.equal(card.id, 'srv-002');
   assert.ok(card.score >= 45, `score ${card.score}`);
 });
+
+test('the job-seeker service is found by its new and old names', () => {
+  for (const q of ['France Travail', 'pôle emploi', 'pole emploi']) {
+    assert.equal(matchServices(services, { ...base, query: q })[0]?.id, 'srv-007', q);
+  }
+});

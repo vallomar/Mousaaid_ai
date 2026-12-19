@@ -97,11 +97,11 @@
   },
   {
     "id": "srv-007",
-    "name_fr": "Inscription à Pôle Emploi",
+    "name_fr": "Inscription à France Travail (ex-Pôle emploi)",
     "name_ar": "التسجيل في مكتب التشغيل",
     "description_fr": "S'inscrire comme demandeur d'emploi et bénéficier des services d'accompagnement.",
     "description_ar": "التسجيل كباحث عن عمل والاستفادة من خدمات المرافقة.",
-    "keywords_fr": ["emploi", "chômage", "inscription", "travail", "aide"],
+    "keywords_fr": ["emploi", "chômage", "inscription", "travail", "aide", "france travail", "pôle emploi"],
     "keywords_ar": ["عمل", "بطالة", "تسجيل", "شغل", "مساعدة"],
     "categories": ["emploi", "demarche"],
     "target_profiles": ["demandeur_emploi", "travailleur"],
@@ -109,7 +109,7 @@
     "bandwidth_level": "medium",
     "requires_online": true,
     "type": "demarche_en_ligne",
-    "link": "https://www.pole-emploi.fr"
+    "link": "https://www.francetravail.fr"
   },
   {
     "id": "srv-008",
