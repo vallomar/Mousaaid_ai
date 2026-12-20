@@ -27,7 +27,8 @@
 │  │  - Category match: +25 pts                           │  │
 │  │  - Keyword match: up to +30 pts                      │  │
 │  │  - Name/Desc match: +15/+10 pts                      │  │
-│  │  - Country match: +10 pts (exact) / +5 pts (ALL)     │  │
+│  │  - Country match: +10 (same) / +5 (intl service)     │  │
+│  │    (none when the user picks ALL = any country)      │  │
 │  │  - Offline bonus: +20 pts if !requires_online        │  │
 │  │  - Low bandwidth: +5 pts                             │  │
 │  └──────────────────────────────────────────────────────┘  │
@@ -93,8 +94,8 @@ function matchServices(
    - Calcul score profil (+25 si match)
    - Calcul score catégorie (+25 si match)
    - Calcul score keywords (TF simple, jusqu'à +30)
-   - Calcul score nom/description (+15/+10 si match)
-   - Calcul score pays (+10 exact, +5 générique)
+   - Calcul score nom/description (+15/+10 si match ; l'article arabe « ال » est ignoré des deux côtés, donc « تعريف » trouve « بطاقة التعريف »)
+   - Calcul score pays (+10 si même pays, +5 pour un service international ; aucun bonus quand l'utilisateur choisit « ALL », qui veut dire « tous les pays »)
    - Ajustement connectivité (+20 si offline-friendly et user offline)
    - Bonus bande passante (+5 si low)
 
