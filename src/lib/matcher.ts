@@ -66,6 +66,12 @@ function wordsMatch(a: string, b: string): boolean {
   return a.startsWith(b) || b.startsWith(a);
 }
 
+// Drop the Arabic article from every word, so "التعريف" and "تعريف" compare equal
+// in phrase matching just as they already do in keyword matching.
+function stripArticles(text: string): string {
+  return text.split(/\s+/).map(w => w.replace(ARABIC_ARTICLE, '')).join(' ');
+}
+
 // The (normalized) phrase appears in the text starting at a word boundary,
 // so "carte d identite" is found in a name, but "bourse" is not found
 // inside "remboursement".
@@ -126,12 +132,13 @@ export function matchServices(
     );
     
     // Also search in name and description
-    const queryLower = normalizeText(criteria.query);
+    // (the Arabic article is ignored on both sides: "تعريف" finds "بطاقة التعريف")
+    const queryLower = stripArticles(normalizeText(criteria.query));
     if (queryLower) {
       const nameFr = normalizeText(service.name_fr);
-      const nameAr = normalizeText(service.name_ar);
+      const nameAr = stripArticles(normalizeText(service.name_ar));
       const descFr = normalizeText(service.description_fr);
-      const descAr = normalizeText(service.description_ar);
+      const descAr = stripArticles(normalizeText(service.description_ar));
       
       if (containsPhrase(nameFr, queryLower) || containsPhrase(nameAr, queryLower)) {
         score += 15;

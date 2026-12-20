@@ -117,3 +117,13 @@ test('the job-seeker service is found by its new and old names', () => {
     assert.equal(matchServices(services, { ...base, query: q })[0]?.id, 'srv-007', q);
   }
 });
+
+test('the Arabic article does not hide a name or description match', () => {
+  // "تعريف" must get the same name + description bonus as "بطاقة التعريف" does,
+  // and "وطنية" (only in the name, as "الوطنية") must find the ID card at all.
+  const score = (q: string) => matchServices(services, { ...base, query: q }).find((s) => s.id === 'srv-002')?.score ?? 0;
+  assert.equal(score('تعريف'), score('التعريف'));
+  assert.ok(score('تعريف') > 35, 'name and description bonus missing');
+  assert.equal(matchServices(services, { ...base, query: 'وطنية' })[0]?.id, 'srv-002');
+  assert.equal(matchServices(services, { ...base, query: 'البلدية' })[0]?.id, 'srv-001');
+});
