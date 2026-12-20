@@ -148,8 +148,10 @@ export function matchServices(
       }
     }
     
-    // Country match
-    if (criteria.country) {
+    // Country match. "ALL" in the form means "any country", not a country of its
+    // own: it used to give every international service +10 and none to a
+    // France-only one, pushing the French services down for no reason.
+    if (criteria.country && criteria.country !== 'ALL') {
       if (service.country === criteria.country) {
         score += 10;
       } else if (service.country === 'ALL') {

@@ -127,3 +127,15 @@ test('the Arabic article does not hide a name or description match', () => {
   assert.equal(matchServices(services, { ...base, query: 'وطنية' })[0]?.id, 'srv-002');
   assert.equal(matchServices(services, { ...base, query: 'البلدية' })[0]?.id, 'srv-001');
 });
+
+test('"ALL" countries is no preference, so country-only services are not pushed down', () => {
+  const fr = services.find((s) => s.country === 'FR')!;
+  const intl = services.find((s) => s.country === 'ALL')!;
+  const scoreOf = (country: string, id: string) =>
+    matchServices(services, { ...base, country }, services.length).find((s) => s.id === id)?.score ?? 0;
+  assert.equal(scoreOf('ALL', fr.id), scoreOf('', fr.id));
+  assert.equal(scoreOf('ALL', intl.id), scoreOf('', intl.id));
+  // a real country still favours its own services, then international ones
+  assert.equal(scoreOf('FR', fr.id) - scoreOf('', fr.id), 10);
+  assert.equal(scoreOf('FR', intl.id) - scoreOf('', intl.id), 5);
+});
