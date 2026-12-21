@@ -139,3 +139,17 @@ test('"ALL" countries is no preference, so country-only services are not pushed 
   assert.equal(scoreOf('FR', fr.id) - scoreOf('', fr.id), 10);
   assert.equal(scoreOf('FR', intl.id) - scoreOf('', intl.id), 5);
 });
+
+test('a search that matches nothing lists nothing, not every low-bandwidth service', () => {
+  assert.deepEqual(matchServices(services, { ...base, query: 'xyzzy' }), []);
+  // only the passport service matches; offline, country and bandwidth bonuses
+  // must not pull unrelated services in after it
+  const r = matchServices(services, { ...base, query: 'passeport', country: 'MR', isOnline: false });
+  assert.ok(r.length >= 1);
+  for (const s of r) {
+    const text = normalizeText([s.name_fr, s.description_fr, ...s.keywords_fr].join(' '));
+    assert.match(text, /passeport/, `${s.id} does not mention a passport`);
+  }
+  // with no criteria at all the list is still offered (sorted by the bonuses)
+  assert.ok(matchServices(services, base).length > 0);
+});

@@ -111,7 +111,13 @@ export function matchServices(
   criteria: SearchCriteria,
   maxResults: number = 5
 ): ScoredService[] {
-  const scored: ScoredService[] = services.map(service => {
+  // When the user said what they look for (profile, need or words), a service has to
+  // match at least one of them. Country, offline and bandwidth only reorder relevant
+  // services: they used to list every low-bandwidth service (+5) for a search that
+  // matched nothing, e.g. "xyzzy" returned five unrelated services.
+  const asked = Boolean(criteria.profile || criteria.needType || criteria.query.trim());
+  const scored: ScoredService[] = [];
+  for (const service of services) {
     let score = 0;
     
     // Profile match (high importance)
@@ -148,6 +154,8 @@ export function matchServices(
       }
     }
     
+    if (asked && score === 0) continue;
+
     // Country match. "ALL" in the form means "any country", not a country of its
     // own: it used to give every international service +10 and none to a
     // France-only one, pushing the French services down for no reason.
@@ -173,8 +181,8 @@ export function matchServices(
       score += 5;
     }
     
-    return { ...service, score };
-  });
+    scored.push({ ...service, score });
+  }
   
   // Sort by score descending
   scored.sort((a, b) => b.score - a.score);
