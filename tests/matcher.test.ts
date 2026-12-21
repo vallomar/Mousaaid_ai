@@ -189,3 +189,13 @@ test('Persian keyboard letters ی and ک match ي and ك', () => {
   assert.notEqual(persian, word);
   assert.deepEqual(ids(matchServices(services, { ...base, query: persian })), ids(matchServices(services, { ...base, query: word })));
 });
+
+test('a maxResults below 1 returns nothing, not all but the last service', () => {
+  const criteria = { ...base, needType: 'documents' };
+  const all = matchServices(services, criteria, 100);
+  assert.ok(all.length > 2);
+  assert.deepEqual(matchServices(services, criteria, 0), []);
+  assert.deepEqual(matchServices(services, criteria, -1), []);
+  assert.equal(matchServices(services, criteria, 2.7).length, 2);
+  assert.equal(matchServices(services, criteria, Number.NaN).length, Math.min(5, all.length));
+});

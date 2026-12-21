@@ -206,8 +206,11 @@ export function matchServices(
   // Sort by score descending
   scored.sort((a, b) => b.score - a.score);
   
-  // Filter out negative scores and return top results
-  return scored.filter(s => s.score > 0).slice(0, maxResults);
+  // Filter out negative scores and return top results.
+  // slice(0, -1) means "all but the last", so a negative or fractional maxResults
+  // used to return almost every service; anything below 1 now returns none.
+  const limit = Number.isFinite(maxResults) ? Math.max(0, Math.floor(maxResults)) : 5;
+  return scored.filter(s => s.score > 0).slice(0, limit);
 }
 
 // Get unique categories from services
