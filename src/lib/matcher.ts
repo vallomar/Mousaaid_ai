@@ -33,7 +33,7 @@ export interface ScoredService extends PublicService {
 // Normalize text for matching (lowercase, remove accents).
 // Arabic is folded the way people actually type it: short vowels, shadda,
 // tatweel and hamza marks are dropped, and common letter variants are unified
-// (أ إ آ ٱ -> ا, ة -> ه, ى -> ي), so "هويه" finds "هوية" and "اجر" finds "أجر".
+// (أ إ آ ٱ -> ا, ة -> ه, ى ی -> ي, ک -> ك), so "هويه" finds "هوية" and "اجر" finds "أجر".
 export function normalizeText(text: string): string {
   return text
     .toLowerCase()
@@ -43,6 +43,10 @@ export function normalizeText(text: string): string {
     .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
     .replace(/\u0629/g, '\u0647')
     .replace(/\u0649/g, '\u064A')
+    // Persian/Urdu keyboards (and some phone keyboards) type ی (U+06CC) and ک (U+06A9)
+    // for ي and ك; they look the same but did not match, so fold them too.
+    .replace(/\u06CC/g, '\u064A')
+    .replace(/\u06A9/g, '\u0643')
     // Arabic punctuation sits inside the Arabic block, so the next line kept it:
     // "هوية؟" or "جواز،هوية" did not match a name. ، ؛ ؟ ٪ ٫ ٬ ٭ ۔ become spaces.
     .replace(/[\u060C\u061B\u061F\u066A-\u066D\u06D4]/g, ' ')

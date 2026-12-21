@@ -179,3 +179,13 @@ test('Arabic punctuation is ignored like Latin punctuation', () => {
   assert.equal(asked[0].id, plain[0].id);
   assert.equal(asked[0].score, plain[0].score);
 });
+
+test('Persian keyboard letters ی and ک match ي and ك', () => {
+  assert.equal(normalizeText('مدرسی'), normalizeText('مدرسي'));
+  assert.equal(normalizeText('کتاب'), normalizeText('كتاب'));
+  // An Arabic keyword typed on a Persian keyboard finds the same service.
+  const word = services.flatMap((s) => s.keywords_ar).find((k) => /[يك]/.test(k))!;
+  const persian = word.replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+  assert.notEqual(persian, word);
+  assert.deepEqual(ids(matchServices(services, { ...base, query: persian })), ids(matchServices(services, { ...base, query: word })));
+});
