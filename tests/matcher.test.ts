@@ -160,3 +160,12 @@ test('the article written as لل (for the) is ignored like ال', () => {
     assert.equal(matchServices(services, { ...base, query: q })[0]?.id, 'srv-006', q);
   }
 });
+
+test('question words and filler do not lower the score of a match', () => {
+  const score = (query: string) => matchServices(services, { ...base, query })
+    .find((s) => s.id === 'srv-002')?.score ?? 0;
+  assert.equal(score('comment faire une carte identité ?'), score('carte identité'));
+  assert.equal(score('كيف احصل على بطاقة هوية'), score('بطاقة هوية'));
+  // a query made only of filler matches nothing
+  assert.deepEqual(matchServices(services, { ...base, query: 'comment faire pour' }), []);
+});

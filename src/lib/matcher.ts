@@ -60,6 +60,16 @@ function tokenize(text: string): string[] {
     .filter(w => w.length > 2);
 }
 
+// Question words and filler that carry no meaning for the search. They counted in the
+// share of matched words, so "comment faire une carte d'identité pour mon fils" scored far
+// below "carte identité" for the same service. Written as normalizeText leaves them.
+const STOP_WORDS = new Set([
+  'comment', 'faire', 'une', 'des', 'les', 'aux', 'pour', 'avec', 'dans', 'sur', 'par',
+  'mon', 'mes', 'son', 'ses', 'votre', 'vos', 'notre', 'nos', 'cette', 'ces', 'est', 'qui',
+  'que', 'quoi', 'quel', 'quelle', 'veux', 'voudrais', 'besoin',
+  'كيف', 'ماذا', 'هذا', 'هذه', 'الي', 'علي', 'اريد', 'احصل', 'اين', 'متي',
+]);
+
 // Two words match when one starts with the other, so plurals and
 // derived forms still match ("cartes" -> "carte", "médecins" -> "médecin")
 // but a word hidden inside another does not ("cin" in "médecine",
@@ -94,7 +104,7 @@ function calculateKeywordScore(
 ): number {
   if (!query.trim()) return 0;
   
-  const queryTokens = tokenize(query);
+  const queryTokens = tokenize(query).filter(t => !STOP_WORDS.has(t));
   const keywordWords = [...keywordsFr, ...keywordsAr].flatMap(k => tokenize(k));
   
   let matches = 0;
