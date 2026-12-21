@@ -47,8 +47,10 @@ export function normalizeText(text: string): string {
     .trim();
 }
 
-// Arabic definite article, alone or after و ب ف ك: "الهوية" -> "هويه"
-const ARABIC_ARTICLE = /^[وبفك]?ال(?=.{3,})/;
+// Arabic definite article, alone or after و ب ف ك: "الهوية" -> "هويه".
+// After ل the article's alef is not written ("for the families" is للعائلات, not لالعائلات),
+// so a leading لل (or ولل) is the article too: "للعائلات" -> "عائلات".
+const ARABIC_ARTICLE = /^(?:[وبفك]?ال|و?لل)(?=.{3,})/;
 
 // Tokenize text into words
 function tokenize(text: string): string[] {

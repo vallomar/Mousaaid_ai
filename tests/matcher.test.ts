@@ -153,3 +153,10 @@ test('a search that matches nothing lists nothing, not every low-bandwidth servi
   // with no criteria at all the list is still offered (sorted by the bonuses)
   assert.ok(matchServices(services, base).length > 0);
 });
+
+test('the article written as لل (for the) is ignored like ال', () => {
+  // srv-006 is named "المساعدة الاجتماعية للعائلات"
+  for (const q of ['عائلات', 'العائلات', 'للعائلات']) {
+    assert.equal(matchServices(services, { ...base, query: q })[0]?.id, 'srv-006', q);
+  }
+});
