@@ -169,3 +169,13 @@ test('question words and filler do not lower the score of a match', () => {
   // a query made only of filler matches nothing
   assert.deepEqual(matchServices(services, { ...base, query: 'comment faire pour' }), []);
 });
+
+test('Arabic punctuation is ignored like Latin punctuation', () => {
+  assert.equal(normalizeText('هوية؟').trim(), normalizeText('هوية'));
+  assert.deepEqual(normalizeText('جواز،هوية').split(/\s+/), ['جواز', 'هويه']);
+  // A question typed with ؟ finds the same first service as without it.
+  const plain = matchServices(services, { ...base, query: 'بطاقة التعريف' });
+  const asked = matchServices(services, { ...base, query: 'بطاقة التعريف؟' });
+  assert.equal(asked[0].id, plain[0].id);
+  assert.equal(asked[0].score, plain[0].score);
+});

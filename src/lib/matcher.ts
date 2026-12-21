@@ -43,6 +43,9 @@ export function normalizeText(text: string): string {
     .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
     .replace(/\u0629/g, '\u0647')
     .replace(/\u0649/g, '\u064A')
+    // Arabic punctuation sits inside the Arabic block, so the next line kept it:
+    // "هوية؟" or "جواز،هوية" did not match a name. ، ؛ ؟ ٪ ٫ ٬ ٭ ۔ become spaces.
+    .replace(/[\u060C\u061B\u061F\u066A-\u066D\u06D4]/g, ' ')
     .replace(/[^\w\s\u0600-\u06FF]/g, ' ')
     .trim();
 }
