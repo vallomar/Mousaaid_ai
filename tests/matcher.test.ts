@@ -199,3 +199,9 @@ test('a maxResults below 1 returns nothing, not all but the last service', () =>
   assert.equal(matchServices(services, criteria, 2.7).length, 2);
   assert.equal(matchServices(services, criteria, Number.NaN).length, Math.min(5, all.length));
 });
+
+test('normalizeText spells out œ and æ instead of splitting the word', () => {
+  assert.equal(normalizeText('Sœur'), 'soeur');
+  assert.equal(normalizeText("main-d'Œuvre"), 'main d oeuvre');
+  assert.equal(normalizeText('ex æquo'), 'ex aequo');
+});

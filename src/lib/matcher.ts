@@ -37,6 +37,10 @@ export interface ScoredService extends PublicService {
 export function normalizeText(text: string): string {
   return text
     .toLowerCase()
+    // œ and æ are letters of their own, not accented o or a, so NFD keeps them and the
+    // ASCII-only \w below turned them into spaces: "sœur" became "s ur". Spell them out.
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
