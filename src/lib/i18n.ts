@@ -150,6 +150,16 @@ export const translations = {
   feature3Desc: {
     fr: 'Recherche intelligente sans serveur lourd',
     ar: 'بحث ذكي بدون خادم ثقيل'
+  },
+
+  // 404 page
+  notFoundTitle: {
+    fr: 'Page introuvable',
+    ar: 'الصفحة غير موجودة'
+  },
+  notFoundBack: {
+    fr: "Retour à l'accueil",
+    ar: 'العودة إلى الرئيسية'
   }
 } as const;
 
