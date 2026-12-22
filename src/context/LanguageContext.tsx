@@ -8,17 +8,31 @@ interface LanguageContextType {
   dir: 'ltr' | 'rtl';
 }
 
+// localStorage throws (SecurityError) when the browser blocks storage, e.g. some private
+// windows or cookies turned off; reading it during the first render left a blank page.
+function readSavedLanguage(): string | null {
+  try {
+    return localStorage.getItem('moussaaid-lang');
+  } catch {
+    return null;
+  }
+}
+
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => {
-    const saved = localStorage.getItem('moussaaid-lang');
+    const saved = readSavedLanguage();
     return (saved === 'ar' || saved === 'fr') ? saved : 'fr';
   });
 
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem('moussaaid-lang', lang);
+    try {
+      localStorage.setItem('moussaaid-lang', lang);
+    } catch {
+      // Storage blocked or full: the choice still applies, it just is not remembered.
+    }
   }, []);
 
   const toggleLanguage = useCallback(() => {
