@@ -88,7 +88,11 @@ const STOP_WORDS = new Set([
   'comment', 'faire', 'une', 'des', 'les', 'aux', 'pour', 'avec', 'dans', 'sur', 'par',
   'mon', 'mes', 'son', 'ses', 'votre', 'vos', 'notre', 'nos', 'cette', 'ces', 'est', 'qui',
   'que', 'quoi', 'quel', 'quelle', 'veux', 'voudrais', 'besoin',
+  // "comment obtenir..." / "كيفية الحصول على..." are the usual ways to start a question,
+  // and halved the score of the words that name the service.
+  'obtenir', 'avoir', 'peux', 'puis',
   'كيف', 'ماذا', 'هذا', 'هذه', 'الي', 'علي', 'اريد', 'احصل', 'اين', 'متي',
+  'كيفيه', 'حصول', 'لماذا', 'ممكن', 'عندي',
 ]);
 
 // Two words match when one starts with the other, so plurals and

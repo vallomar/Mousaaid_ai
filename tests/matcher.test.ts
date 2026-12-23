@@ -228,3 +228,14 @@ test('text pasted from a PDF (presentation forms, ligatures) matches plain text'
   assert.equal(normalizeText('ＣＡＲＴＥ'), 'carte');
   assert.deepEqual(ids(matchServices(services, { ...base, query: 'ﺑﻄﺎﻗﺔ' })), ids(matchServices(services, { ...base, query: 'بطاقة' })));
 });
+
+test('"how do I get" phrasing does not lower the score of the service words', () => {
+  const plainAr = matchServices(services, { ...base, query: 'بطاقة التعريف' })[0];
+  const askedAr = matchServices(services, { ...base, query: 'كيفية الحصول على بطاقة التعريف' })[0];
+  assert.equal(askedAr.id, plainAr.id);
+  assert.ok(askedAr.score >= 30, `score ${askedAr.score}`);
+  const plainFr = matchServices(services, { ...base, query: "carte d'identité" })[0];
+  const askedFr = matchServices(services, { ...base, query: "comment obtenir une carte d'identité" })[0];
+  assert.equal(askedFr.id, plainFr.id);
+  assert.ok(askedFr.score >= 30, `score ${askedFr.score}`);
+});
