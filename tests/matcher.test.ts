@@ -220,3 +220,11 @@ test('Arabic-Indic and Persian digits match 0-9', () => {
   assert.equal(normalizeText('۲۰۲۶'), '2026');
   assert.equal(normalizeText('0123456789'), normalizeText('٠١٢٣٤٥٦٧٨٩'));
 });
+
+test('text pasted from a PDF (presentation forms, ligatures) matches plain text', () => {
+  assert.equal(normalizeText('ﺑﻄﺎﻗﺔ'), normalizeText('بطاقة'));
+  assert.equal(normalizeText('ﻻ'), normalizeText('لا'));
+  assert.equal(normalizeText('ﬁche'), 'fiche');
+  assert.equal(normalizeText('ＣＡＲＴＥ'), 'carte');
+  assert.deepEqual(ids(matchServices(services, { ...base, query: 'ﺑﻄﺎﻗﺔ' })), ids(matchServices(services, { ...base, query: 'بطاقة' })));
+});

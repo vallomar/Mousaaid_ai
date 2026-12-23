@@ -41,7 +41,9 @@ export function normalizeText(text: string): string {
     // ASCII-only \w below turned them into spaces: "sœur" became "s ur". Spell them out.
     .replace(/œ/g, 'oe')
     .replace(/æ/g, 'ae')
-    .normalize('NFD')
+    // NFKD, not NFD: it also turns Arabic presentation forms copied out of a PDF
+    // ("ﺑﻄﺎﻗﺔ", "ﻻ"), full-width letters and ligatures such as "ﬁ" into plain letters.
+    .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
     .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
