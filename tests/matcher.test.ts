@@ -214,3 +214,9 @@ test('hamza on a seat matches the spelling without it (وثايق, مسوول)',
   assert.ok(withHamza.length > 0);
   assert.deepEqual(ids(matchServices(services, { ...base, query: 'وثايق' })), withHamza);
 });
+
+test('Arabic-Indic and Persian digits match 0-9', () => {
+  assert.equal(normalizeText('١٥ ans'), '15 ans');
+  assert.equal(normalizeText('۲۰۲۶'), '2026');
+  assert.equal(normalizeText('0123456789'), normalizeText('٠١٢٣٤٥٦٧٨٩'));
+});

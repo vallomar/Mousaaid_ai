@@ -51,6 +51,10 @@ export function normalizeText(text: string): string {
     // for ي and ك; they look the same but did not match, so fold them too.
     .replace(/\u06CC/g, '\u064A')
     .replace(/\u06A9/g, '\u0643')
+    // Arabic-Indic (٠-٩) and Persian (۰-۹) digits are the same numbers as 0-9; a phone
+    // keyboard types them, and "١٥ ans" did not match "15 ans".
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
     // Hamza on a seat is often typed without it: "وثايق" for "وثائق", "طواري" for "طوارئ",
     // "مسوول" for "مسؤول". Fold ئ to ي and ؤ to و so both spellings match.
     .replace(/\u0626/g, '\u064A')
