@@ -51,6 +51,10 @@ export function normalizeText(text: string): string {
     // for ي and ك; they look the same but did not match, so fold them too.
     .replace(/\u06CC/g, '\u064A')
     .replace(/\u06A9/g, '\u0643')
+    // Hamza on a seat is often typed without it: "وثايق" for "وثائق", "طواري" for "طوارئ",
+    // "مسوول" for "مسؤول". Fold ئ to ي and ؤ to و so both spellings match.
+    .replace(/\u0626/g, '\u064A')
+    .replace(/\u0624/g, '\u0648')
     // Arabic punctuation sits inside the Arabic block, so the next line kept it:
     // "هوية؟" or "جواز،هوية" did not match a name. ، ؛ ؟ ٪ ٫ ٬ ٭ ۔ become spaces.
     .replace(/[\u060C\u061B\u061F\u066A-\u066D\u06D4]/g, ' ')

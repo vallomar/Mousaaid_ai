@@ -205,3 +205,12 @@ test('normalizeText spells out œ and æ instead of splitting the word', () => {
   assert.equal(normalizeText("main-d'Œuvre"), 'main d oeuvre');
   assert.equal(normalizeText('ex æquo'), 'ex aequo');
 });
+
+test('hamza on a seat matches the spelling without it (وثايق, مسوول)', () => {
+  assert.equal(normalizeText('وثائق'), normalizeText('وثايق'));
+  assert.equal(normalizeText('طوارئ'), normalizeText('طواري'));
+  assert.equal(normalizeText('مسؤول'), normalizeText('مسوول'));
+  const withHamza = ids(matchServices(services, { ...base, query: 'وثائق' }));
+  assert.ok(withHamza.length > 0);
+  assert.deepEqual(ids(matchServices(services, { ...base, query: 'وثايق' })), withHamza);
+});
