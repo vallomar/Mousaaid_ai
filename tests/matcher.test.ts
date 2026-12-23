@@ -239,3 +239,10 @@ test('"how do I get" phrasing does not lower the score of the service words', ()
   assert.equal(askedFr.id, plainFr.id);
   assert.ok(askedFr.score >= 30, `score ${askedFr.score}`);
 });
+
+test('criteria with a field left out do not throw', () => {
+  const partial = { needType: 'documents', country: '', isOnline: true } as unknown as SearchCriteria;
+  assert.deepEqual(ids(matchServices(services, partial)), ids(matchServices(services, { ...base, needType: 'documents' })));
+  const nothing = { isOnline: true } as unknown as SearchCriteria;
+  assert.equal(matchServices(services, nothing).length, 5);
+});

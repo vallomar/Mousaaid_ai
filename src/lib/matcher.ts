@@ -152,6 +152,9 @@ export function matchServices(
   // match at least one of them. Country, offline and bandwidth only reorder relevant
   // services: they used to list every low-bandwidth service (+5) for a search that
   // matched nothing, e.g. "xyzzy" returned five unrelated services.
+  // The criteria may come from a saved or hand-built object with a field left out; a missing
+  // query used to throw "Cannot read properties of undefined (reading 'trim')".
+  criteria = { ...criteria, query: criteria.query ?? '', profile: criteria.profile ?? '', needType: criteria.needType ?? '' };
   const asked = Boolean(criteria.profile || criteria.needType || criteria.query.trim());
   const scored: ScoredService[] = [];
   for (const service of services) {
