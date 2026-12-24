@@ -277,3 +277,15 @@ test('greetings, thanks and "I am looking for" do not lower the score', () => {
   assert.equal(arChatty.id, ar.id);
   assert.equal(arChatty.score, ar.score);
 });
+
+test('Maghrebi and Hassaniya letters ڭ ݣ ڨ ڤ are folded', () => {
+  assert.equal(normalizeText('ݣنصلية'), normalizeText('قنصلية'));
+  assert.equal(normalizeText('ڭضاء ڨضاء'), normalizeText('قضاء قضاء'));
+  assert.equal(normalizeText('ڤيزا'), normalizeText('فيزا'));
+  // ݣ is outside the Arabic block and used to become a space, splitting the word
+  assert.doesNotMatch(normalizeText('ݣنصلية'), /\s/);
+  const typed = matchServices(services, { ...base, query: 'ݣنصلية' });
+  const standard = matchServices(services, { ...base, query: 'قنصلية' });
+  assert.ok(standard.length > 0);
+  assert.deepEqual(ids(typed), ids(standard));
+});

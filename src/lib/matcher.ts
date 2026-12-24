@@ -53,6 +53,12 @@ export function normalizeText(text: string): string {
     // for ي and ك; they look the same but did not match, so fold them too.
     .replace(/\u06CC/g, '\u064A')
     .replace(/\u06A9/g, '\u0643')
+    // Maghrebi and Hassaniya spellings. ق is said "g" in Mauritania and much of the Maghreb,
+    // so a word typed with ڭ, ݣ or ڨ is usually the ق word; ڤ (v) stands for ف, as in
+    // "ڤيزا". ݣ (U+0763) is outside the Arabic block, so the last step below used to turn
+    // it into a space and cut the word in two. Fold them to the letters the dataset uses.
+    .replace(/[\u06AD\u0763\u06A8]/g, '\u0642')
+    .replace(/\u06A4/g, '\u0641')
     // Arabic-Indic (٠-٩) and Persian (۰-۹) digits are the same numbers as 0-9; a phone
     // keyboard types them, and "١٥ ans" did not match "15 ans".
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
