@@ -179,8 +179,11 @@ export function matchServices(
     
     // Also search in name and description
     // (the Arabic article is ignored on both sides: "تعريف" finds "بطاقة التعريف")
+    // A query with no word of three letters or more ("a", "de") is not looked for as a
+    // phrase: it starts a word in almost every name and description, so "de" used to
+    // list 14 of the 20 services. Keyword matching already ignores words that short.
     const queryLower = stripArticles(normalizeText(criteria.query));
-    if (queryLower) {
+    if (queryLower && tokenize(criteria.query).length > 0) {
       const nameFr = normalizeText(service.name_fr);
       const nameAr = stripArticles(normalizeText(service.name_ar));
       const descFr = normalizeText(service.description_fr);

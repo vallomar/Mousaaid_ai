@@ -246,3 +246,11 @@ test('criteria with a field left out do not throw', () => {
   const nothing = { isOnline: true } as unknown as SearchCriteria;
   assert.equal(matchServices(services, nothing).length, 5);
 });
+
+test('a query of only one- or two-letter words does not match every service', () => {
+  for (const q of ['a', 'de', 'la', 'ca', 'في']) {
+    assert.deepEqual(ids(matchServices(services, { ...base, query: q }, 20)), [], JSON.stringify(q));
+  }
+  // a short word next to a real one still works
+  assert.equal(matchServices(services, { ...base, query: 'acte de naissance' })[0].id, 'srv-001');
+});
