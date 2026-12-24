@@ -263,3 +263,17 @@ test('a missing isOnline means online, not offline', () => {
   const offline = matchServices(services, { ...base, needType: 'documents', isOnline: false }, 20);
   assert.notDeepEqual(offline.map((s) => s.score), online.map((s) => s.score));
 });
+
+test('greetings, thanks and "I am looking for" do not lower the score', () => {
+  // Compared with the same words in an order that is not a phrase of the name, so only the
+  // keyword share differs: the filler words used to cut it in half (35 -> 17).
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  const plain = top('carte identité');
+  const chatty = top('Bonjour, je cherche une carte identité, merci');
+  assert.equal(chatty.id, plain.id);
+  assert.equal(chatty.score, plain.score);
+  const ar = top('تعريف بطاقة');
+  const arChatty = top('مرحبا، أحتاج بطاقة تعريف، شكرا');
+  assert.equal(arChatty.id, ar.id);
+  assert.equal(arChatty.score, ar.score);
+});

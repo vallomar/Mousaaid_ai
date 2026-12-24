@@ -93,6 +93,12 @@ const STOP_WORDS = new Set([
   'obtenir', 'avoir', 'peux', 'puis',
   'كيف', 'ماذا', 'هذا', 'هذه', 'الي', 'علي', 'اريد', 'احصل', 'اين', 'متي',
   'كيفيه', 'حصول', 'لماذا', 'ممكن', 'عندي',
+  // Greetings, thanks and "I'm looking for / I need to know" are how people write to an
+  // assistant ("Bonjour, je cherche...", "مرحبا، أحتاج...") and, like the words above,
+  // lowered the score of the words that name the service.
+  'bonjour', 'merci', 'cherche', 'chercher', 'aimerais', 'savoir', 'suis', 'etre', 'faut',
+  'dois', 'doit', 'quand', 'chez',
+  'مرحبا', 'شكرا', 'ابحث', 'احتاج', 'اود', 'اعرف', 'يجب', 'لدي', 'طريقه',
 ]);
 
 // Two words match when one starts with the other, so plurals and
