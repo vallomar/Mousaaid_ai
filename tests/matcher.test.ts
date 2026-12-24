@@ -254,3 +254,12 @@ test('a query of only one- or two-letter words does not match every service', ()
   // a short word next to a real one still works
   assert.equal(matchServices(services, { ...base, query: 'acte de naissance' })[0].id, 'srv-001');
 });
+
+test('a missing isOnline means online, not offline', () => {
+  const noFlag = { needType: 'documents', query: '', profile: '', country: '' } as unknown as SearchCriteria;
+  const online = matchServices(services, { ...base, needType: 'documents' }, 20);
+  assert.deepEqual(matchServices(services, noFlag, 20).map((s) => [s.id, s.score]), online.map((s) => [s.id, s.score]));
+  // offline still has to be asked for with isOnline: false
+  const offline = matchServices(services, { ...base, needType: 'documents', isOnline: false }, 20);
+  assert.notDeepEqual(offline.map((s) => s.score), online.map((s) => s.score));
+});

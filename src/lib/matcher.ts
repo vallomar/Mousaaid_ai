@@ -154,7 +154,14 @@ export function matchServices(
   // matched nothing, e.g. "xyzzy" returned five unrelated services.
   // The criteria may come from a saved or hand-built object with a field left out; a missing
   // query used to throw "Cannot read properties of undefined (reading 'trim')".
-  criteria = { ...criteria, query: criteria.query ?? '', profile: criteria.profile ?? '', needType: criteria.needType ?? '' };
+  // A missing isOnline used to read as offline (!undefined is true), so every service that
+  // needs the internet lost 15 points and the offline ones gained 20; it now means online,
+  // the case where no offline adjustment is made.
+  criteria = {
+    ...criteria,
+    query: criteria.query ?? '', profile: criteria.profile ?? '', needType: criteria.needType ?? '',
+    isOnline: criteria.isOnline ?? true,
+  };
   const asked = Boolean(criteria.profile || criteria.needType || criteria.query.trim());
   const scored: ScoredService[] = [];
   for (const service of services) {
