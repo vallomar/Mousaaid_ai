@@ -41,3 +41,16 @@ test('links are empty or https', () => {
     if (s.link) assert.match(s.link, /^https:\/\/[^\s/]+\.[^\s/]+/, `${s.id}.link`);
   }
 });
+
+test('every service comes first when searched by its own name, in French and in Arabic', async () => {
+  // A new service whose name is drowned out by another's keywords would be hard to find;
+  // this catches it when the service is added, not when a user cannot find it.
+  const { matchServices } = await import('../src/lib/matcher.ts');
+  const criteria = { profile: '', needType: '', country: '', isOnline: true };
+  for (const s of services) {
+    for (const k of ['name_fr', 'name_ar'] as const) {
+      const top = matchServices(services, { ...criteria, query: s[k] }, 1)[0];
+      assert.equal(top?.id, s.id, `searching "${s[k]}" (${s.id}.${k}) puts ${top?.id} first`);
+    }
+  }
+});
