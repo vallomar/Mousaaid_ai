@@ -205,6 +205,9 @@ const Assistant = () => {
               <select
                 value={country}
                 onChange={e => setCountry(e.target.value)}
+                // No visible label sits next to the list, so screen readers announced only
+                // "combo box"; name it with the step title ("Où êtes-vous ?").
+                aria-label={stepTitles[3]}
                 className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 {countryOptions.map(c => (
