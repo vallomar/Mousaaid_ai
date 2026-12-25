@@ -38,9 +38,18 @@ export function ServiceCard({ service }: ServiceCardProps) {
           <h3 className="font-semibold text-foreground">
             {language === 'fr' ? service.name_fr : service.name_ar}
           </h3>
-          <p className="text-sm text-muted-foreground font-arabic">
-            {language === 'fr' ? service.name_ar : service.name_fr}
-          </p>
+          {/* The name in the other language. It carries its own lang and dir: the Arabic name
+              inside the French card ran left to right (its punctuation at the wrong end), and the
+              French name in the Arabic card was set in the Arabic font. */}
+          {language === 'fr' ? (
+            <p className="text-sm text-muted-foreground font-arabic" lang="ar" dir="rtl">
+              {service.name_ar}
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground" lang="fr" dir="ltr">
+              {service.name_fr}
+            </p>
+          )}
         </div>
       </div>
 
