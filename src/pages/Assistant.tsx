@@ -187,7 +187,11 @@ const Assistant = () => {
                 onChange={e => setQuery(e.target.value)}
                 placeholder={t('queryPlaceholder', language)}
                 className="w-full h-32 px-4 py-3 rounded-xl border border-border bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
-                dir={language === 'ar' ? 'rtl' : 'ltr'}
+                // "auto" follows what is typed, not the interface language: an Arabic question in
+                // the French interface (or a French one in the Arabic interface) used to run the
+                // wrong way, with its punctuation at the wrong end.
+                dir="auto"
+                aria-label={stepTitles[2]}
               />
               <p className="text-sm text-muted-foreground mt-2 text-center">
                 {t('skip', language === 'fr' ? 'ar' : 'fr')} / {t('skip', language)}
