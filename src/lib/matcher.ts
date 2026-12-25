@@ -105,6 +105,10 @@ const STOP_WORDS = new Set([
   'bonjour', 'merci', 'cherche', 'chercher', 'aimerais', 'savoir', 'suis', 'etre', 'faut',
   'dois', 'doit', 'quand', 'chez',
   'مرحبا', 'شكرا', 'ابحث', 'احتاج', 'اود', 'اعرف', 'يجب', 'لدي', 'طريقه',
+  // The same "how / what / I want / where" said in Hassaniya and Maghrebi Darija, as people in
+  // Mauritania and the Maghreb type it ("كيفاش نبغي بطاقة تعريف"): كيفاش how, شنهو / شنو what,
+  // نبغي / بغيت / نحب I want, نحتاج I need, فين / وين where. They halved the score the same way.
+  'كيفاش', 'شنهو', 'شنو', 'نبغي', 'بغيت', 'نحب', 'نحتاج', 'فين', 'وين',
 ]);
 
 // Two words match when one starts with the other, so plurals and

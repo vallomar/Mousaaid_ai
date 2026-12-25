@@ -289,3 +289,15 @@ test('Maghrebi and Hassaniya letters ڭ ݣ ڨ ڤ are folded', () => {
   assert.ok(standard.length > 0);
   assert.deepEqual(ids(typed), ids(standard));
 });
+
+test('Hassaniya and Darija question words do not lower the score', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  const plain = top('تعريف بطاقة');
+  for (const q of ['كيفاش نبغي بطاقة تعريف', 'شنهو نحتاج بطاقة تعريف', 'وين بغيت بطاقة تعريف']) {
+    const chatty = top(q);
+    assert.equal(chatty.id, plain.id, q);
+    assert.equal(chatty.score, plain.score, q);
+  }
+  // only the filler words: nothing is looked for, so nothing comes back
+  assert.deepEqual(matchServices(services, { ...base, query: 'كيفاش نبغي' }), []);
+});
