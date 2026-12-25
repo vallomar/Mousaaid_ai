@@ -116,7 +116,29 @@ const STOP_WORDS = new Set([
 // but a word hidden inside another does not ("cin" in "médecine",
 // "bourse" in "remboursement").
 function wordsMatch(a: string, b: string): boolean {
-  return a.startsWith(b) || b.startsWith(a);
+  return a.startsWith(b) || b.startsWith(a) || oneTypoApart(a, b);
+}
+
+// A long word with one letter wrong, missing or extra is still the word: phone keyboards make
+// that slip all the time, and "naissence", "passseport" or the English "passport" found nothing.
+// Only words of six letters or more get this: among shorter ones a single letter changes the
+// meaning (بطاقه "card" and بطاله "unemployment" are one letter apart).
+const TYPO_MIN_LENGTH = 6;
+function oneTypoApart(a: string, b: string): boolean {
+  if (a.length < TYPO_MIN_LENGTH || b.length < TYPO_MIN_LENGTH || Math.abs(a.length - b.length) > 1) {
+    return false;
+  }
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++;        // extra letter in a
+    else if (a.length < b.length) j++;   // letter missing from a
+    else { i++; j++; }                   // one letter swapped for another
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
 }
 
 // Drop the Arabic article from every word, so "التعريف" and "تعريف" compare equal

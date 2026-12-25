@@ -301,3 +301,17 @@ test('Hassaniya and Darija question words do not lower the score', () => {
   // only the filler words: nothing is looked for, so nothing comes back
   assert.deepEqual(matchServices(services, { ...base, query: 'كيفاش نبغي' }), []);
 });
+
+test('a long word with one typo still finds its service, a short one does not', () => {
+  const top = (query: string) => ids(matchServices(services, { ...base, query }))[0];
+  assert.equal(top('acte de naissence'), top('acte de naissance'), 'one wrong letter');
+  assert.equal(top('passport'), top('passeport'), 'one missing letter (the English spelling)');
+  assert.equal(top('passseport'), top('passeport'), 'one extra letter');
+  // two letters off is another word
+  assert.deepEqual(matchServices(services, { ...base, query: 'pasport' }), []);
+  // short words keep needing the right letters: بطاقة (card) must not find بطالة (unemployment)
+  const card = matchServices(services, { ...base, query: 'بطاقة' }, 20);
+  const jobless = matchServices(services, { ...base, query: 'بطالة' }, 20);
+  assert.ok(card.length > 0 && jobless.length > 0);
+  assert.equal(ids(card).filter((id) => ids(jobless).includes(id)).length, 0);
+});
