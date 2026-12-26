@@ -10,7 +10,7 @@ import { StepIndicator } from '@/components/StepIndicator';
 import { 
   GraduationCap, Briefcase, Users, Building2, Globe, User,
   FileText, Monitor, Heart, Scale, Building, BookOpen,
-  ArrowLeft, ArrowRight, Search, RotateCcw
+  ArrowLeft, ArrowRight, Search, RotateCcw, Pencil
 } from 'lucide-react';
 
 const TOTAL_STEPS = 4;
@@ -77,6 +77,13 @@ const Assistant = () => {
     setShowResults(false);
   };
 
+  // Back to the question with every answer kept. "No service found, try changing your criteria"
+  // used to offer only "Start over", which threw away the profile, need and country too.
+  const handleEdit = () => {
+    setStep(2);
+    setShowResults(false);
+  };
+
   const canGoNext = () => {
     if (step === 0) return !!profile;
     if (step === 1) return !!needType;
@@ -100,13 +107,22 @@ const Assistant = () => {
             <h2 className="text-xl font-bold text-foreground">
               {t('resultsTitle', language)}
             </h2>
-            <button
-              onClick={handleReset}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors focus-ring rounded-lg"
-            >
-              <RotateCcw className="w-4 h-4" />
-              {t('reset', language)}
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={handleEdit}
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors focus-ring rounded-lg"
+              >
+                <Pencil className="w-4 h-4" />
+                {t('editSearch', language)}
+              </button>
+              <button
+                onClick={handleReset}
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors focus-ring rounded-lg"
+              >
+                <RotateCcw className="w-4 h-4" />
+                {t('reset', language)}
+              </button>
+            </div>
           </div>
 
           {/* Results List */}
@@ -120,10 +136,10 @@ const Assistant = () => {
             <div className="text-center py-12 text-muted-foreground">
               <p>{t('noResults', language)}</p>
               <button
-                onClick={handleReset}
+                onClick={handleEdit}
                 className="mt-4 btn-secondary"
               >
-                {t('reset', language)}
+                {t('editSearch', language)}
               </button>
             </div>
           )}

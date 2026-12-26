@@ -95,6 +95,7 @@ export const translations = {
   next: { fr: 'Suivant', ar: 'التالي' },
   skip: { fr: 'Passer', ar: 'تخطي' },
   reset: { fr: 'Recommencer', ar: 'إعادة' },
+  editSearch: { fr: 'Modifier la recherche', ar: 'تعديل البحث' },
   viewLink: { fr: 'Accéder au service', ar: 'الوصول للخدمة' },
   
   // Placeholders
