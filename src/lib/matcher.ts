@@ -167,6 +167,21 @@ function containsPhrase(text: string, phrase: string): boolean {
   return false;
 }
 
+// The query without the filler around it: "comment faire une carte d identite nationale" ->
+// "carte d identite nationale". The whole question never appears in a service's name, so a
+// question lost the name bonus that the same words typed alone got. Only words at the start
+// and the end are dropped (stop words and words under three letters, such as "je" or "d"),
+// so a name that holds a short word in the middle ("acte de naissance") still matches as a phrase.
+function queryCore(normalized: string): string {
+  const words = normalized.split(/\s+/).filter(Boolean);
+  const filler = (w: string) => STOP_WORDS.has(w) || w.length < 3;
+  let start = 0;
+  let end = words.length;
+  while (start < end && filler(words[start])) start++;
+  while (end > start && filler(words[end - 1])) end--;
+  return words.slice(start, end).join(' ');
+}
+
 // Calculate keyword match score
 function calculateKeywordScore(
   query: string,
@@ -238,16 +253,18 @@ export function matchServices(
     // phrase: it starts a word in almost every name and description, so "de" used to
     // list 14 of the 20 services. Keyword matching already ignores words that short.
     const queryLower = stripArticles(normalizeText(criteria.query));
+    const core = queryCore(queryLower);
     if (queryLower && tokenize(criteria.query).length > 0) {
       const nameFr = normalizeText(service.name_fr);
       const nameAr = stripArticles(normalizeText(service.name_ar));
       const descFr = normalizeText(service.description_fr);
       const descAr = stripArticles(normalizeText(service.description_ar));
       
-      if (containsPhrase(nameFr, queryLower) || containsPhrase(nameAr, queryLower)) {
+      const found = (text: string) => containsPhrase(text, queryLower) || (core !== '' && containsPhrase(text, core));
+      if (found(nameFr) || found(nameAr)) {
         score += 15;
       }
-      if (containsPhrase(descFr, queryLower) || containsPhrase(descAr, queryLower)) {
+      if (found(descFr) || found(descAr)) {
         score += 10;
       }
     }

@@ -272,7 +272,8 @@ test('greetings, thanks and "I am looking for" do not lower the score', () => {
   const chatty = top('Bonjour, je cherche une carte identité, merci');
   assert.equal(chatty.id, plain.id);
   assert.equal(chatty.score, plain.score);
-  const ar = top('تعريف بطاقة');
+  // the same words in the same order: the filler around them no longer hides the name either
+  const ar = top('بطاقة تعريف');
   const arChatty = top('مرحبا، أحتاج بطاقة تعريف، شكرا');
   assert.equal(arChatty.id, ar.id);
   assert.equal(arChatty.score, ar.score);
@@ -292,7 +293,7 @@ test('Maghrebi and Hassaniya letters ڭ ݣ ڨ ڤ are folded', () => {
 
 test('Hassaniya and Darija question words do not lower the score', () => {
   const top = (query: string) => matchServices(services, { ...base, query })[0];
-  const plain = top('تعريف بطاقة');
+  const plain = top('بطاقة تعريف');
   for (const q of ['كيفاش نبغي بطاقة تعريف', 'شنهو نحتاج بطاقة تعريف', 'وين بغيت بطاقة تعريف']) {
     const chatty = top(q);
     assert.equal(chatty.id, plain.id, q);
@@ -326,4 +327,18 @@ test('a word with "and" (و) joined to it still matches', () => {
   assert.ok(both[0].score > 15);
   // a word that really begins with و keeps matching as it is
   assert.ok(matchServices(services, { ...base, query: 'وثائق' }).length > 0);
+});
+
+test('a question around the name of a service still gets the name bonus', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  const plain = top("carte d'identité nationale");
+  for (const q of ["comment faire une carte d'identité nationale", "je cherche carte d'identité nationale",
+    "bonjour, carte d'identité nationale merci"]) {
+    assert.equal(top(q).id, plain.id, q);
+    assert.equal(top(q).score, plain.score, q);
+  }
+  const ar = top('بطاقة التعريف الوطنية');
+  assert.equal(top('كيف احصل على بطاقة التعريف الوطنية').score, ar.score);
+  // filler alone still finds nothing
+  assert.deepEqual(matchServices(services, { ...base, query: 'bonjour je cherche' }), []);
 });
