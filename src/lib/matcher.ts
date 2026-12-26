@@ -141,6 +141,14 @@ function oneTypoApart(a: string, b: string): boolean {
   return edits + (a.length - i) + (b.length - j) <= 1;
 }
 
+// "And" (و) is written joined to the next word: "جواز وبطاقة" is "passport and card". The
+// article was already taken off after و (والبطاقة), but a word without the article kept its و,
+// so "وبطاقة" matched nothing. Many words begin with a real و (وثائق, وطنية), so the bare word is
+// tried first and the word without و only when that finds nothing.
+function withoutAnd(word: string): string | null {
+  return word.startsWith('\u0648') && word.length >= 4 ? word.slice(1) : null;
+}
+
 // Drop the Arabic article from every word, so "التعريف" and "تعريف" compare equal
 // in phrase matching just as they already do in keyword matching.
 function stripArticles(text: string): string {
@@ -173,6 +181,8 @@ function calculateKeywordScore(
   let matches = 0;
   for (const token of queryTokens) {
     if (keywordWords.some(word => wordsMatch(token, word))) {
+      matches++;
+    } else if (withoutAnd(token) && keywordWords.some(word => wordsMatch(withoutAnd(token)!, word))) {
       matches++;
     }
   }

@@ -315,3 +315,15 @@ test('a long word with one typo still finds its service, a short one does not', 
   assert.ok(card.length > 0 && jobless.length > 0);
   assert.equal(ids(card).filter((id) => ids(jobless).includes(id)).length, 0);
 });
+
+test('a word with "and" (و) joined to it still matches', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  assert.equal(top('وجواز')?.id, top('جواز')?.id);
+  assert.equal(top('وتجديد')?.id, top('تجديد')?.id);
+  // both words of "passport and card" now count
+  const both = matchServices(services, { ...base, query: 'جواز وبطاقة' }, 5);
+  assert.ok(ids(both).includes(top('بطاقة').id), 'the card service is found too');
+  assert.ok(both[0].score > 15);
+  // a word that really begins with و keeps matching as it is
+  assert.ok(matchServices(services, { ...base, query: 'وثائق' }).length > 0);
+});
