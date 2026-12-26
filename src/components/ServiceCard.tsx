@@ -21,12 +21,6 @@ export function ServiceCard({ service }: ServiceCardProps) {
 
   const TypeIcon = typeIcons[service.type] || FileText;
 
-  const handleLinkClick = () => {
-    if (service.link && isOnline) {
-      window.open(service.link, '_blank', 'noopener,noreferrer');
-    }
-  };
-
   return (
     <article className="service-card animate-fade-in">
       {/* Header */}
@@ -101,22 +95,29 @@ export function ServiceCard({ service }: ServiceCardProps) {
         )}
       </div>
 
-      {/* Action */}
-      {service.link && (
-        <button
-          onClick={handleLinkClick}
-          disabled={!isOnline}
-          className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors focus-ring ${
-            isOnline
-              ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
-              : 'bg-muted text-muted-foreground cursor-not-allowed'
-          }`}
+      {/* Action. Online, a real link: it was a button that called window.open, so it could not be
+          opened in a new tab with a long press or a middle click, copied, or announced as a link,
+          and a pop-up blocker could stop it. Offline it stays a disabled button. */}
+      {service.link && (isOnline ? (
+        <a
+          href={service.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors focus-ring bg-primary text-primary-foreground hover:bg-primary-hover"
         >
           <ExternalLink className="w-4 h-4" />
           {t('viewLink', language)}
-          {!isOnline && <span className="text-xs">({t('offline', language).split(':')[0]})</span>}
+        </a>
+      ) : (
+        <button
+          disabled
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors focus-ring bg-muted text-muted-foreground cursor-not-allowed"
+        >
+          <ExternalLink className="w-4 h-4" />
+          {t('viewLink', language)}
+          <span className="text-xs">({t('offline', language).split(':')[0].trim()})</span>
         </button>
-      )}
+      ))}
     </article>
   );
 }
