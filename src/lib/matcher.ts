@@ -148,10 +148,16 @@ function oneTypoApart(a: string, b: string): boolean {
 
 // "And" (و) is written joined to the next word: "جواز وبطاقة" is "passport and card". The
 // article was already taken off after و (والبطاقة), but a word without the article kept its و,
-// so "وبطاقة" matched nothing. Many words begin with a real و (وثائق, وطنية), so the bare word is
-// tried first and the word without و only when that finds nothing.
-function withoutAnd(word: string): string | null {
-  return word.startsWith('\u0648') && word.length >= 4 ? word.slice(1) : null;
+// so "وبطاقة" matched nothing. The prepositions ل (for, to), ب (with, by), ف and ك are joined
+// the same way: "لتجديد جواز" (to renew a passport), "لطفل" (for a child), "بجواز" (with a
+// passport). Many words begin with one of these letters for real (وثائق, بطاقة, لجوء), so the
+// bare word is tried first and these shorter forms only when that finds nothing.
+function withoutJoined(word: string): string[] {
+  const out: string[] = [];
+  let w = word;
+  if (w.startsWith('\u0648') && w.length >= 4) { w = w.slice(1); out.push(w); }
+  if (/^[\u0628\u0644\u0641\u0643]/.test(w) && w.length >= 4) out.push(w.slice(1));
+  return out;
 }
 
 // Drop the Arabic article from every word, so "التعريف" and "تعريف" compare equal
@@ -202,7 +208,7 @@ function calculateKeywordScore(
   for (const token of queryTokens) {
     if (keywordWords.some(word => wordsMatch(token, word))) {
       matches++;
-    } else if (withoutAnd(token) && keywordWords.some(word => wordsMatch(withoutAnd(token)!, word))) {
+    } else if (withoutJoined(token).some(t => keywordWords.some(word => wordsMatch(t, word)))) {
       matches++;
     }
   }

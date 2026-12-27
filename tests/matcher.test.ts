@@ -356,3 +356,17 @@ test('polite requests (s\'il vous plaît, من فضلك) do not lower the score'
     assert.equal(top(q).score, ar.score, q);
   }
 });
+
+test('a word with ل, ب, ف or ك joined to it still matches', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  assert.equal(top('لتجديد جواز')?.id, top('تجديد جواز')?.id);
+  // both words count, as they do without the ل (the reversed order is not a phrase of the
+  // name or description either, so only the keyword share is compared)
+  assert.equal(top('لتجديد جواز')?.score, top('جواز تجديد')?.score);
+  assert.equal(top('بجواز')?.id, top('جواز')?.id);
+  assert.equal(top('لطفل')?.id, top('طفل')?.id);
+  assert.equal(top('وللطفل')?.id, top('طفل')?.id, 'the article after و ل is still taken off');
+  assert.equal(top('ولتجديد')?.id, top('تجديد')?.id, 'و and ل together');
+  // a word that begins with one of these letters for real keeps matching as it is
+  assert.equal(top('بطاقة')?.id, top('بطاقة تعريف')?.id);
+});
