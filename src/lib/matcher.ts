@@ -160,6 +160,21 @@ function withoutJoined(word: string): string[] {
   return out;
 }
 
+// A word ending in ة changes it to ت before "my / your / his / our..." (بطاقة -> بطاقتي,
+// شهادة -> شهادتك, منحة -> منحتنا), so "بطاقتي" (my card) did not start with "بطاقه" and found
+// nothing. Give back the ة (written ه, as normalizeText leaves it) when such an ending is there.
+const POSSESSIVE_AFTER_TA = /^(.{2,})\u062A(?:\u064A|\u0643|\u0647|\u0646\u0627|\u0647\u0627|\u0647\u0645|\u0643\u0645)$/;
+function feminineForms(word: string): string[] {
+  const m = POSSESSIVE_AFTER_TA.exec(word);
+  return m ? [m[1] + '\u0647'] : [];
+}
+
+// Other spellings to try for a query word that matched nothing as typed.
+function fallbacks(word: string): string[] {
+  const bases = [word, ...withoutJoined(word)];
+  return [...bases.slice(1), ...bases.flatMap(feminineForms)];
+}
+
 // Drop the Arabic article from every word, so "التعريف" and "تعريف" compare equal
 // in phrase matching just as they already do in keyword matching.
 function stripArticles(text: string): string {
@@ -208,7 +223,7 @@ function calculateKeywordScore(
   for (const token of queryTokens) {
     if (keywordWords.some(word => wordsMatch(token, word))) {
       matches++;
-    } else if (withoutJoined(token).some(t => keywordWords.some(word => wordsMatch(t, word)))) {
+    } else if (fallbacks(token).some(t => keywordWords.some(word => wordsMatch(t, word)))) {
       matches++;
     }
   }

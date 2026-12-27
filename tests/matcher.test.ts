@@ -370,3 +370,13 @@ test('a word with ل, ب, ف or ك joined to it still matches', () => {
   // a word that begins with one of these letters for real keeps matching as it is
   assert.equal(top('بطاقة')?.id, top('بطاقة تعريف')?.id);
 });
+
+test('a word with "my / your / his" after its ة (بطاقتي) still matches', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  for (const [q, plain] of [['بطاقتي', 'بطاقة'], ['شهادتك', 'شهادة'], ['منحتي', 'منحة'], ['لبطاقتي', 'بطاقة']]) {
+    assert.ok(top(q), `${q} finds something`);
+    assert.equal(top(q).id, top(plain).id, q);
+  }
+  // a word that only ends in ت with no ة behind it is left alone
+  assert.equal(normalizeText('بيتي'), 'بيتي');
+});
