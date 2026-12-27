@@ -109,6 +109,11 @@ const STOP_WORDS = new Set([
   // Mauritania and the Maghreb type it ("كيفاش نبغي بطاقة تعريف"): كيفاش how, شنهو / شنو what,
   // نبغي / بغيت / نحب I want, نحتاج I need, فين / وين where. They halved the score the same way.
   'كيفاش', 'شنهو', 'شنو', 'نبغي', 'بغيت', 'نحب', 'نحتاج', 'فين', 'وين',
+  // Polite requests: "s'il vous plaît", "svp", "pouvez-vous", "من فضلك", "لو سمحت", "هل يمكنني",
+  // and the Gulf/Hassaniya "أبغي" and "محتاج" (I want, I need). They are how people ask, not
+  // what they ask for, and lowered the score of the service words like the words above.
+  'vous', 'pouvez', 'pourriez', 'plait', 'svp', 'possible',
+  'فضلك', 'سمحت', 'يمكنني', 'يمكن', 'ابغي', 'محتاج',
 ]);
 
 // Two words match when one starts with the other, so plurals and

@@ -342,3 +342,17 @@ test('a question around the name of a service still gets the name bonus', () => 
   // filler alone still finds nothing
   assert.deepEqual(matchServices(services, { ...base, query: 'bonjour je cherche' }), []);
 });
+
+test('polite requests (s\'il vous plaît, من فضلك) do not lower the score', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  const plain = top('carte identité');
+  for (const q of ["S'il vous plaît, carte identité", 'Pouvez-vous carte identité svp', 'carte identité si possible']) {
+    assert.equal(top(q).id, plain.id, q);
+    assert.equal(top(q).score, plain.score, q);
+  }
+  const ar = top('بطاقة تعريف');
+  for (const q of ['من فضلك بطاقة تعريف', 'لو سمحت، هل يمكنني بطاقة تعريف', 'أبغي بطاقة تعريف', 'محتاج بطاقة تعريف']) {
+    assert.equal(top(q).id, ar.id, q);
+    assert.equal(top(q).score, ar.score, q);
+  }
+});
