@@ -93,12 +93,19 @@ function matchServices(
 1. Pour chaque service de la base :
    - Calcul score profil (+25 si match)
    - Calcul score catégorie (+25 si match)
-   - Calcul score keywords (TF simple, jusqu'à +30 ; les mots vides comme « comment », « pour », « كيف », « على » ne comptent pas)
+   - Calcul score keywords (part des mots de la requête trouvés parmi les mots-clés, jusqu'à +30 ; les mots vides comme « comment », « pour », « كيف », « على » ne comptent pas)
    - Calcul score nom/description (+15/+10 si match ; l'article arabe « ال » (ou « لل » après ل) est ignoré des deux côtés, donc « تعريف » trouve « بطاقة التعريف »)
    - Si l'utilisateur a donné un profil, un besoin ou des mots et qu'aucun ne correspond, le service est écarté : les bonus suivants ne font que réordonner les services pertinents
    - Calcul score pays (+10 si même pays, +5 pour un service international ; aucun bonus quand l'utilisateur choisit « ALL », qui veut dire « tous les pays »)
    - Ajustement connectivité (+20 si offline-friendly et user offline)
    - Bonus bande passante (+5 si low)
+
+   Comment un mot de la requête est comparé à un mot-clé (`normalizeText`, `wordsMatch`) :
+   - Minuscules, accents retirés ; en arabe, voyelles brèves, chadda, tatweel et hamza ignorés, et les variantes de lettres unifiées (أ إ آ → ا, ة → ه, ى ی → ي, ک → ك, ئ → ي, ؤ → و, ڭ ݣ ڨ → ق, ڤ → ف)
+   - Chiffres arabes-indiens et persans (١٥, ۱۵) lus comme 0-9 ; ponctuation arabe (، ؛ ؟) ignorée
+   - Deux mots correspondent si l'un commence par l'autre (« cartes » → « carte ») ; un mot de 6 lettres ou plus garde sa correspondance avec une seule faute de frappe
+   - Mots vides ignorés : questions, salutations, formules de politesse (« svp », « من فضلك », « لو سمحت »), en français, arabe, hassaniya et darija
+   - Seulement si le mot tel quel ne trouve rien : sans la lettre collée devant (و, ل, ب, ف, ك : « لتجديد », « وبطاقة »), avec le ة rendu devant un pronom (« بطاقتي » → « بطاقة ») et au singulier pour le pluriel en ات (« شهادات » → « شهادة »)
 
 2. Tri décroissant par score
 
