@@ -164,9 +164,17 @@ function withoutJoined(word: string): string[] {
 // شهادة -> شهادتك, منحة -> منحتنا), so "بطاقتي" (my card) did not start with "بطاقه" and found
 // nothing. Give back the ة (written ه, as normalizeText leaves it) when such an ending is there.
 const POSSESSIVE_AFTER_TA = /^(.{2,})\u062A(?:\u064A|\u0643|\u0647|\u0646\u0627|\u0647\u0627|\u0647\u0645|\u0643\u0645)$/;
+// The feminine plural ات replaces the ة too (بطاقة -> بطاقات, شهادة -> شهادات, منحة -> منحات),
+// and "بطاقات" did not start with "بطاقه" either. Try the singular for a word of at least
+// five letters, so short words that end in ات for another reason are not cut down.
+const FEMININE_PLURAL = /^(.{3,})\u0627\u062A$/;
 function feminineForms(word: string): string[] {
+  const out: string[] = [];
   const m = POSSESSIVE_AFTER_TA.exec(word);
-  return m ? [m[1] + '\u0647'] : [];
+  if (m) out.push(m[1] + '\u0647');
+  const p = FEMININE_PLURAL.exec(word);
+  if (p) out.push(p[1] + '\u0647');
+  return out;
 }
 
 // Other spellings to try for a query word that matched nothing as typed.

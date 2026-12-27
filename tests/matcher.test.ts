@@ -380,3 +380,11 @@ test('a word with "my / your / his" after its ة (بطاقتي) still matches', 
   // a word that only ends in ت with no ة behind it is left alone
   assert.equal(normalizeText('بيتي'), 'بيتي');
 });
+
+test('the feminine plural ات (بطاقات, شهادات) finds the singular', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  for (const [q, plain] of [['بطاقات', 'بطاقة'], ['شهادات', 'شهادة'], ['منحات', 'منحة'], ['والشهادات', 'شهادة']]) {
+    assert.ok(top(q), `${q} finds something`);
+    assert.equal(top(q).id, top(plain).id, q);
+  }
+});
