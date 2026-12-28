@@ -406,3 +406,12 @@ test('a word typed twice counts once in the score', () => {
   assert.equal(top('xyzzy xyzzy passeport').score, top('passeport xyzzy').score);
   assert.equal(top('تعريف تعريف xyzzy').score, top('تعريف xyzzy').score);
 });
+
+test('French verbs (renouveler, inscrire, déclarer) and the French CNI find their service', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0]?.id;
+  assert.equal(top('renouveler ma CNI'), 'srv-002');
+  assert.equal(top('CNI'), 'srv-002');
+  assert.equal(top('renouveler passeport'), 'srv-003');
+  assert.equal(top("m'inscrire à l'université"), 'srv-004');
+  assert.equal(top('déclarer mes revenus'), 'srv-016');
+});
