@@ -415,3 +415,15 @@ test('French verbs (renouveler, inscrire, déclarer) and the French CNI find the
   assert.equal(top("m'inscrire à l'université"), 'srv-004');
   assert.equal(top('déclarer mes revenus'), 'srv-016');
 });
+
+test('"information on", "the steps for" and "the procedure for" do not lower the score', () => {
+  const top = (query: string) => matchServices(services, { ...base, query });
+  const fr = top('passeport voyage')[0];
+  for (const q of ['informations passeport voyage', 'démarches passeport voyage', 'procédure passeport voyage']) {
+    assert.equal(top(q)[0].id, fr.id, q);
+    assert.equal(top(q)[0].score, fr.score, q);
+  }
+  // إجراءات starts with أجر (wage) and used to bring in the labour-law service
+  assert.deepEqual(ids(top('إجراءات جواز سفر')), ids(top('جواز سفر')));
+  assert.deepEqual(ids(top('معلومات جواز سفر')), ids(top('جواز سفر')));
+});

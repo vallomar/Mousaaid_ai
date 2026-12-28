@@ -118,6 +118,12 @@ const STOP_WORDS = new Set([
   // ديال / متاع (of), نقدر (can I) and ندير / نعمل (do, make): "واش نقدر ندير بطاقة تعريف"
   // is "can I get an identity card". Like the words above, they lowered the score.
   'واش', 'باش', 'ديال', 'متاع', 'نقدر', 'ندير', 'نعمل',
+  // "Information on / the steps for / the procedure for ..." says what kind of answer is wanted,
+  // not which service. إجراءات also starts with أجر (wage), so "إجراءات جواز سفر" listed the
+  // labour-law service after the passport.
+  'information', 'informations', 'renseignement', 'renseignements', 'demarche', 'demarches',
+  'procedure', 'procedures', 'etapes',
+  'معلومات', 'اجراءات', 'اجراء', 'خطوات',
 ]);
 
 // Two words match when one starts with the other, so plurals and
