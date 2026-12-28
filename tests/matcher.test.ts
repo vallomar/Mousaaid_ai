@@ -303,6 +303,17 @@ test('Hassaniya and Darija question words do not lower the score', () => {
   assert.deepEqual(matchServices(services, { ...base, query: 'كيفاش نبغي' }), []);
 });
 
+test('Darija and Hassaniya filler (واش, باش, ديال, نقدر, ندير) does not lower the score', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  const plain = top('بطاقة تعريف');
+  for (const q of ['واش نقدر ندير بطاقة تعريف', 'باش نعمل بطاقة تعريف', 'بطاقة تعريف ديال', 'بطاقة تعريف متاع']) {
+    const chatty = top(q);
+    assert.equal(chatty.id, plain.id, q);
+    assert.equal(chatty.score, plain.score, q);
+  }
+  assert.deepEqual(matchServices(services, { ...base, query: 'واش نقدر' }), []);
+});
+
 test('a long word with one typo still finds its service, a short one does not', () => {
   const top = (query: string) => ids(matchServices(services, { ...base, query }))[0];
   assert.equal(top('acte de naissence'), top('acte de naissance'), 'one wrong letter');

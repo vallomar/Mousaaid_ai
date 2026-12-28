@@ -114,6 +114,10 @@ const STOP_WORDS = new Set([
   // what they ask for, and lowered the score of the service words like the words above.
   'vous', 'pouvez', 'pourriez', 'plait', 'svp', 'possible',
   'فضلك', 'سمحت', 'يمكنني', 'يمكن', 'ابغي', 'محتاج',
+  // More Darija and Hassaniya filler: واش (the yes/no question word), باش (in order to),
+  // ديال / متاع (of), نقدر (can I) and ندير / نعمل (do, make): "واش نقدر ندير بطاقة تعريف"
+  // is "can I get an identity card". Like the words above, they lowered the score.
+  'واش', 'باش', 'ديال', 'متاع', 'نقدر', 'ندير', 'نعمل',
 ]);
 
 // Two words match when one starts with the other, so plurals and
