@@ -228,7 +228,9 @@ function calculateKeywordScore(
 ): number {
   if (!query.trim()) return 0;
   
-  const queryTokens = tokenize(query).filter(t => !STOP_WORDS.has(t));
+  // Each word counts once: a word typed twice ("passeport passeport") used to weigh double in
+  // the share of matched words, so repeating a word, or an unknown one, moved the score.
+  const queryTokens = [...new Set(tokenize(query).filter(t => !STOP_WORDS.has(t)))];
   const keywordWords = [...keywordsFr, ...keywordsAr].flatMap(k => tokenize(k));
   
   let matches = 0;

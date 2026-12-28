@@ -399,3 +399,10 @@ test('the feminine plural ات (بطاقات, شهادات) finds the singular',
     assert.equal(top(q).id, top(plain).id, q);
   }
 });
+
+test('a word typed twice counts once in the score', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  assert.equal(top('passeport passeport xyzzy').score, top('passeport xyzzy').score);
+  assert.equal(top('xyzzy xyzzy passeport').score, top('passeport xyzzy').score);
+  assert.equal(top('تعريف تعريف xyzzy').score, top('تعريف xyzzy').score);
+});
