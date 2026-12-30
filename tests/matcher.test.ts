@@ -427,3 +427,13 @@ test('"information on", "the steps for" and "the procedure for" do not lower the
   assert.deepEqual(ids(top('إجراءات جواز سفر')), ids(top('جواز سفر')));
   assert.deepEqual(ids(top('معلومات جواز سفر')), ids(top('جواز سفر')));
 });
+
+test('شهادة ميلاد, the Mashriq name of the birth certificate, finds it before the school certificate', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0]?.id;
+  assert.equal(top('شهادة ميلاد'), 'srv-001');
+  assert.equal(top('شهادة الميلاد'), 'srv-001');
+  assert.equal(top('ميلاد'), 'srv-001');
+  assert.equal(top('ولادة'), 'srv-001');
+  // the school certificate is still what شهادة التمدرس asks for
+  assert.equal(top('شهادة التمدرس'), 'srv-010');
+});
