@@ -451,3 +451,13 @@ test('visa, تأشيرة and the spoken فيزا / ڤيزا find the consular se
   // the passport still comes first for a passport
   assert.equal(top('passeport'), 'srv-003');
 });
+
+test('allocations familiales, the CAF, العائلية and أسرة find the family aid with every word matched', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  // familiales did not start with famille, so these matched only half their words
+  for (const q of ['allocations familiales', 'CAF', 'التعويضات العائلية', 'أسرة']) {
+    assert.equal(top(q)?.id, 'srv-006', q);
+    // 30 when every word matches, plus 5 for a low-bandwidth service
+    assert.equal(top(q).score, 35, `${q} matches every word`);
+  }
+});
