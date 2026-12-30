@@ -461,3 +461,11 @@ test('allocations familiales, the CAF, العائلية and أسرة find the fa
     assert.equal(top(q).score, 35, `${q} matches every word`);
   }
 });
+
+test('hôpital, مستشفى and علاج find the health services', () => {
+  const found = (query: string) => ids(matchServices(services, { ...base, query }));
+  for (const q of ['hôpital', 'hopitaux', 'مستشفى', 'المستشفى']) {
+    assert.deepEqual(found(q).slice().sort(), ['srv-013', 'srv-020'], q);
+  }
+  assert.equal(found('علاج')[0], 'srv-020');
+});
