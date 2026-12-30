@@ -437,3 +437,10 @@ test('شهادة ميلاد, the Mashriq name of the birth certificate, finds it
   // the school certificate is still what شهادة التمدرس asks for
   assert.equal(top('شهادة التمدرس'), 'srv-010');
 });
+
+test('the plural ضرائب (taxes) and ضريبة الدخل (income tax) find the tax declaration', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  // ضرائب is a broken plural: it does not start with ضريبة, so it found nothing
+  for (const q of ['ضرائب', 'الضرائب', 'التصريح بالضرائب', 'ضريبة الدخل']) assert.equal(top(q)?.id, 'srv-016', q);
+  assert.equal(top('ضريبة الدخل').score, top('ضريبة').score, 'الدخل is a word of the service too');
+});

@@ -246,7 +246,7 @@
     "description_fr": "Déclarer vos revenus annuels en ligne auprès de l'administration fiscale.",
     "description_ar": "التصريح بمداخيلك السنوية عبر الإنترنت لدى الإدارة الضريبية.",
     "keywords_fr": ["impôt", "déclaration", "revenus", "fiscal", "taxe", "déclarer"],
-    "keywords_ar": ["ضريبة", "تصريح", "مداخيل", "جبائي"],
+    "keywords_ar": ["ضريبة", "تصريح", "مداخيل", "جبائي", "ضرائب", "ضريبي", "دخل"],
     "categories": ["administratif", "demarche"],
     "target_profiles": ["travailleur", "citoyen"],
     "country": "FR",
