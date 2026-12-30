@@ -444,3 +444,10 @@ test('the plural ضرائب (taxes) and ضريبة الدخل (income tax) find 
   for (const q of ['ضرائب', 'الضرائب', 'التصريح بالضرائب', 'ضريبة الدخل']) assert.equal(top(q)?.id, 'srv-016', q);
   assert.equal(top('ضريبة الدخل').score, top('ضريبة').score, 'الدخل is a word of the service too');
 });
+
+test('visa, تأشيرة and the spoken فيزا / ڤيزا find the consular services', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0]?.id;
+  for (const q of ['visa', 'visas', 'تأشيرة', 'التأشيرة', 'فيزا', 'ڤيزا']) assert.equal(top(q), 'srv-019', q);
+  // the passport still comes first for a passport
+  assert.equal(top('passeport'), 'srv-003');
+});
