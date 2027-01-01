@@ -469,3 +469,10 @@ test('hôpital, مستشفى and علاج find the health services', () => {
   }
   assert.equal(found('علاج')[0], 'srv-020');
 });
+
+test('the NNI, the national identification number, finds the identity card', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  for (const q of ['NNI', 'nni', 'numéro national d\'identification', 'الرقم الوطني', 'رقم وطني']) {
+    assert.equal(top(q)?.id, 'srv-002', q);
+  }
+});
