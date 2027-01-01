@@ -476,3 +476,14 @@ test('the NNI, the national identification number, finds the identity card', () 
     assert.equal(top(q)?.id, 'srv-002', q);
   }
 });
+
+test('docteur finds the health services like médecin', () => {
+  const found = (query: string) => ids(matchServices(services, { ...base, query }));
+  for (const q of ['docteur', 'un docteur', 'docteurs']) {
+    assert.deepEqual(found(q).slice().sort(), ['srv-013', 'srv-020'], q);
+  }
+  // The Arabic دكتور is left out on purpose: every word starting with it matches, and
+  // دكتوراه (a doctorate) would list the health services.
+  assert.deepEqual(found('doctorat'), [], 'a doctorate is not a doctor');
+  assert.deepEqual(found('دكتوراه'), []);
+});
