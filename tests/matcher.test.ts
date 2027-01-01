@@ -487,3 +487,11 @@ test('docteur finds the health services like médecin', () => {
   assert.deepEqual(found('doctorat'), [], 'a doctorate is not a doctor');
   assert.deepEqual(found('دكتوراه'), []);
 });
+
+test('nourriture, manger, طعام and أكل find the food aid associations', () => {
+  const found = (query: string) => ids(matchServices(services, { ...base, query }));
+  for (const q of ['nourriture', 'manger', 'طعام', 'أكل', 'الاكل', 'وجبة', 'وجبات']) {
+    assert.deepEqual(found(q).slice().sort(), ['srv-011', 'srv-015'], q);
+  }
+  assert.deepEqual(found('repassage'), [], '"repas" is left out, so ironing finds no food');
+});
