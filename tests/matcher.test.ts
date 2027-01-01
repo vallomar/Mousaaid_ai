@@ -371,9 +371,8 @@ test('polite requests (s\'il vous plaît, من فضلك) do not lower the score'
 test('a word with ل, ب, ف or ك joined to it still matches', () => {
   const top = (query: string) => matchServices(services, { ...base, query })[0];
   assert.equal(top('لتجديد جواز')?.id, top('تجديد جواز')?.id);
-  // both words count, as they do without the ل (the reversed order is not a phrase of the
-  // name or description either, so only the keyword share is compared)
-  assert.equal(top('لتجديد جواز')?.score, top('جواز تجديد')?.score);
+  // both words count, and the phrase "تجديد جواز" of the description is found, as without the ل
+  assert.equal(top('لتجديد جواز')?.score, top('تجديد جواز')?.score);
   assert.equal(top('بجواز')?.id, top('جواز')?.id);
   assert.equal(top('لطفل')?.id, top('طفل')?.id);
   assert.equal(top('وللطفل')?.id, top('طفل')?.id, 'the article after و ل is still taken off');
@@ -504,4 +503,13 @@ test('a year or another number in the query does not lower the score', () => {
     assert.equal(top(q)?.score, top(plain)?.score, `${q} scores as ${plain}`);
   }
   assert.deepEqual(matchServices(services, { ...base, query: '2026' }), [], 'a number alone finds nothing');
+});
+
+test('a joined letter, a possessive or a plural keeps the name and description bonus', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  for (const [q, plain] of [['منحتي', 'منحة'], ['بطاقتي', 'بطاقة'], ['لجواز السفر', 'جواز السفر'],
+    ['وجواز', 'جواز'], ['شهادات التمدرس', 'شهادة التمدرس']]) {
+    assert.equal(top(q)?.id, top(plain)?.id, q);
+    assert.equal(top(q)?.score, top(plain)?.score, `${q} scores as ${plain}`);
+  }
 });

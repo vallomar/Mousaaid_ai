@@ -229,6 +229,19 @@ function queryCore(normalized: string): string {
   return words.slice(start, end).join(' ');
 }
 
+// The core phrase, and the same phrase with one word at a time in the other spellings that
+// keyword matching already tries (fallbacks): "منحتي" (my grant) gets the name bonus of
+// "منحة", and "لجواز السفر" that of "جواز السفر". Keyword matching found these services,
+// but the name and description only matched the words as typed, so they ranked them lower.
+function phraseForms(core: string): string[] {
+  const words = core.split(' ');
+  const forms = new Set([core]);
+  words.forEach((word, i) => {
+    for (const alt of fallbacks(word)) forms.add([...words.slice(0, i), alt, ...words.slice(i + 1)].join(' '));
+  });
+  return [...forms];
+}
+
 // Calculate keyword match score
 function calculateKeywordScore(
   query: string,
@@ -311,7 +324,8 @@ export function matchServices(
       const descFr = normalizeText(service.description_fr);
       const descAr = stripArticles(normalizeText(service.description_ar));
       
-      const found = (text: string) => containsPhrase(text, queryLower) || (core !== '' && containsPhrase(text, core));
+      const phrases = [queryLower, ...(core !== '' ? phraseForms(core) : [])];
+      const found = (text: string) => phrases.some(p => containsPhrase(text, p));
       if (found(nameFr) || found(nameAr)) {
         score += 15;
       }

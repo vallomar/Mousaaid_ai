@@ -94,7 +94,7 @@ function matchServices(
    - Calcul score profil (+25 si match)
    - Calcul score catégorie (+25 si match)
    - Calcul score keywords (part des mots de la requête trouvés parmi les mots-clés, jusqu'à +30 ; les mots vides comme « comment », « pour », « informations », « démarches », « كيف », « على », « إجراءات », et le hassaniya ou la darija « واش », « باش », « ديال », ne comptent pas, pas plus qu'un nombre comme une année (« impôts 2025 » vaut « impôts ») ; un mot tapé deux fois ne compte qu'une fois)
-   - Calcul score nom/description (+15/+10 si match ; l'article arabe « ال » (ou « لل » après ل) est ignoré des deux côtés, donc « تعريف » trouve « بطاقة التعريف »)
+   - Calcul score nom/description (+15/+10 si match ; l'article arabe « ال » (ou « لل » après ل) est ignoré des deux côtés, donc « تعريف » trouve « بطاقة التعريف » ; la lettre collée, le pronom et le pluriel en ات sont traités comme pour les mots-clés, donc « منحتي » et « لجواز السفر » gardent ce bonus)
    - Si l'utilisateur a donné un profil, un besoin ou des mots et qu'aucun ne correspond, le service est écarté : les bonus suivants ne font que réordonner les services pertinents
    - Calcul score pays (+10 si même pays, +5 pour un service international ; aucun bonus quand l'utilisateur choisit « ALL », qui veut dire « tous les pays »)
    - Ajustement connectivité (+20 si offline-friendly et user offline)
