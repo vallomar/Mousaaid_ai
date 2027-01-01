@@ -495,3 +495,13 @@ test('nourriture, manger, طعام and أكل find the food aid associations', (
   }
   assert.deepEqual(found('repassage'), [], '"repas" is left out, so ironing finds no food');
 });
+
+test('a year or another number in the query does not lower the score', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  for (const [q, plain] of [['impôts 2025', 'impôts'], ['passeport 2026', 'passeport'],
+    ['bourse 2026-2027', 'bourse'], ['منحة ٢٠٢٦', 'منحة']]) {
+    assert.equal(top(q)?.id, top(plain)?.id, q);
+    assert.equal(top(q)?.score, top(plain)?.score, `${q} scores as ${plain}`);
+  }
+  assert.deepEqual(matchServices(services, { ...base, query: '2026' }), [], 'a number alone finds nothing');
+});

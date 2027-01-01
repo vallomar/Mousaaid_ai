@@ -126,6 +126,9 @@ const STOP_WORDS = new Set([
   'معلومات', 'اجراءات', 'اجراء', 'خطوات',
 ]);
 
+// A word made only of digits: a year, an age, a number of children.
+const isNumber = (word: string) => /^\d+$/.test(word);
+
 // Two words match when one starts with the other, so plurals and
 // derived forms still match ("cartes" -> "carte", "médecins" -> "médecin")
 // but a word hidden inside another does not ("cin" in "médecine",
@@ -214,11 +217,11 @@ function containsPhrase(text: string, phrase: string): boolean {
 // The query without the filler around it: "comment faire une carte d identite nationale" ->
 // "carte d identite nationale". The whole question never appears in a service's name, so a
 // question lost the name bonus that the same words typed alone got. Only words at the start
-// and the end are dropped (stop words and words under three letters, such as "je" or "d"),
+// and the end are dropped (stop words, numbers and words under three letters, such as "je" or "d"),
 // so a name that holds a short word in the middle ("acte de naissance") still matches as a phrase.
 function queryCore(normalized: string): string {
   const words = normalized.split(/\s+/).filter(Boolean);
-  const filler = (w: string) => STOP_WORDS.has(w) || w.length < 3;
+  const filler = (w: string) => STOP_WORDS.has(w) || w.length < 3 || isNumber(w);
   let start = 0;
   let end = words.length;
   while (start < end && filler(words[start])) start++;
@@ -236,7 +239,9 @@ function calculateKeywordScore(
   
   // Each word counts once: a word typed twice ("passeport passeport") used to weigh double in
   // the share of matched words, so repeating a word, or an unknown one, moved the score.
-  const queryTokens = [...new Set(tokenize(query).filter(t => !STOP_WORDS.has(t)))];
+  // A number (a year, an age) says when or who, not which service, and no keyword holds one,
+  // so "impôts 2025" scored half of "impôts"; numbers are left out of the share.
+  const queryTokens = [...new Set(tokenize(query).filter(t => !STOP_WORDS.has(t) && !isNumber(t)))];
   const keywordWords = [...keywordsFr, ...keywordsAr].flatMap(k => tokenize(k));
   
   let matches = 0;
