@@ -513,3 +513,11 @@ test('a joined letter, a possessive or a plural keeps the name and description b
     assert.equal(top(q)?.score, top(plain)?.score, `${q} scores as ${plain}`);
   }
 });
+
+test('chômeur, chômeuse and عاطل find the job seeker registration and the unemployment benefit', () => {
+  const found = (query: string) => ids(matchServices(services, { ...base, query }));
+  for (const q of ['chômeur', 'chomeuse', 'je suis chômeur', 'chômeurs', 'عاطل', 'عاطلة', 'عاطل عن العمل']) {
+    const r = found(q);
+    assert.ok(r.includes('srv-007') && r.includes('srv-018'), `${q}: ${r}`);
+  }
+});
