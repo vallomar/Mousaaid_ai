@@ -124,6 +124,12 @@ const STOP_WORDS = new Set([
   'information', 'informations', 'renseignement', 'renseignements', 'demarche', 'demarches',
   'procedure', 'procedures', 'etapes',
   'معلومات', 'اجراءات', 'اجراء', 'خطوات',
+  // When it is wanted (aujourd'hui, demain, maintenant, vite / اليوم, غدا, الآن, بسرعة) says how
+  // soon, not which service: "passeport aujourd'hui" scored a third of "passeport", since the
+  // apostrophe makes "aujourd" and "hui" two words. Written as normalizeText and the article leave
+  // them (اليوم -> يوم, الآن -> الان, بسرعة -> بسرعه).
+  'aujourd', 'hui', 'demain', 'maintenant', 'vite', 'rapidement', 'urgemment',
+  'يوم', 'غدا', 'الان', 'بسرعه', 'حالا',
 ]);
 
 // A word made only of digits: a year, an age, a number of children.

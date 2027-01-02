@@ -537,3 +537,15 @@ test('malade, مريض and مرضى (sick, a patient) find the health services',
   }
   assert.equal(found('maladie')[0], 'srv-013', 'the health insurance keeps first place for maladie');
 });
+
+test('when it is wanted (aujourd\'hui, demain, vite, اليوم, غدا, الآن, بسرعة) does not lower the score', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  for (const [q, plain] of [['passeport aujourd\'hui', 'passeport'], ['passeport demain', 'passeport'],
+    ['vite passeport', 'passeport'], ['carte identité maintenant', 'carte identité'],
+    ['جواز سفر اليوم', 'جواز سفر'], ['جواز غدا', 'جواز'], ['جواز السفر بسرعة', 'جواز السفر'],
+    ['بطاقة تعريف الآن', 'بطاقة تعريف']]) {
+    assert.equal(top(q)?.id, top(plain)?.id, q);
+    assert.equal(top(q)?.score, top(plain)?.score, `${q} scores as ${plain}`);
+  }
+  assert.deepEqual(matchServices(services, { ...base, query: 'aujourd\'hui' }), [], 'a time alone finds nothing');
+});
