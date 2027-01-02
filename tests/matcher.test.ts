@@ -521,3 +521,11 @@ test('chômeur, chômeuse and عاطل find the job seeker registration and the 
     assert.ok(r.includes('srv-007') && r.includes('srv-018'), `${q}: ${r}`);
   }
 });
+
+test('سوابق, بطاقة السوابق العدلية and antécédents find the criminal record extract first', () => {
+  const top = (query: string) => matchServices(services, { ...base, query })[0];
+  for (const q of ['سوابق', 'السوابق العدلية', 'بطاقة السوابق', 'بطاقة السوابق العدلية', 'antécédents judiciaires']) {
+    assert.equal(top(q)?.id, 'srv-017', q);
+  }
+  assert.equal(top('بطاقة التعريف')?.id, 'srv-002', 'the identity card keeps its place');
+});
