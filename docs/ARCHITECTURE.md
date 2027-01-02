@@ -104,8 +104,13 @@ function matchServices(
    - Minuscules, accents retirés ; en arabe, voyelles brèves, chadda, tatweel et hamza ignorés, et les variantes de lettres unifiées (أ إ آ → ا, ة → ه, ى ی → ي, ک → ك, ئ → ي, ؤ → و, ڭ ݣ ڨ → ق, ڤ → ف)
    - Chiffres arabes-indiens et persans (١٥, ۱۵) lus comme 0-9 ; ponctuation arabe (، ؛ ؟) ignorée
    - Deux mots correspondent si l'un commence par l'autre (« cartes » → « carte ») ; un mot de 6 lettres ou plus garde sa correspondance avec une seule faute de frappe
-   - Mots vides ignorés : questions, salutations, formules de politesse (« svp », « من فضلك », « لو سمحت »), en français, arabe, hassaniya et darija
+   - Mots vides ignorés : questions, salutations, formules de politesse (« svp », « من فضلك », « لو سمحت »), en français, arabe, hassaniya et darija, et les mots qui disent quand (« aujourd'hui », « demain », « vite », « اليوم », « غدا », « الآن », « بسرعة »)
    - Seulement si le mot tel quel ne trouve rien : sans la lettre collée devant (و, ل, ب, ف, ك : « لتجديد », « وبطاقة »), avec le ة rendu devant un pronom (« بطاقتي » → « بطاقة ») et au singulier pour le pluriel en ات (« شهادات » → « شهادة »)
+
+   Ajouter un mot-clé à un service (`src/data/services_publics.json`) :
+   - Chaque mot-clé est coupé en mots, et chaque mot trouve tout mot de la requête qui commence par lui (ou l'inverse) : un mot court ou courant attire des recherches sans rapport. « دكتور » est laissé de côté parce qu'il trouverait « دكتوراه » (un doctorat) ; « بطاقة » ajouté au casier judiciaire l'aurait fait remonter pour « بطاقة التعريف ».
+   - Le nom complet d'un document dans l'autre langue ou l'autre pays va plutôt dans la description (« عقد الازدياد (شهادة الميلاد) », « السجل العدلي (بطاقة السوابق العدلية) ») : la requête entière y est cherchée comme une expression, ce qui donne +10 sans faire correspondre chacun de ses mots.
+   - Ajouter un test dans `tests/matcher.test.ts` avec les façons de taper le mot (accent ou non, article, pluriel, darija), et vérifier que les recherches voisines gardent leur premier résultat.
 
 2. Tri décroissant par score
 
