@@ -529,3 +529,11 @@ test('سوابق, بطاقة السوابق العدلية and antécédents fin
   }
   assert.equal(top('بطاقة التعريف')?.id, 'srv-002', 'the identity card keeps its place');
 });
+
+test('malade, مريض and مرضى (sick, a patient) find the health services', () => {
+  const found = (query: string) => ids(matchServices(services, { ...base, query }));
+  for (const q of ['malade', 'je suis malade', 'مريض', 'مريضة', 'مرضى', 'ابني مريض']) {
+    assert.deepEqual(found(q).slice().sort(), ['srv-013', 'srv-020'], q);
+  }
+  assert.equal(found('maladie')[0], 'srv-013', 'the health insurance keeps first place for maladie');
+});
